@@ -5,8 +5,8 @@
 ## 当前状态快照
 - **项目名称**：`ai-trend`（AI 风向标）
 - **远程仓库**：`https://github.com/QuakeSkye/ai-trend.git`
-- **默认分支**：`main`
-- **当前阶段**：已绑定 GitHub 远程 `origin`，准备首次推送与接入 ChatGPT / Codex Cloud
+- **默认分支**：`main`（已追踪 `origin/main`）
+- **当前阶段**：首次提交已推送至 GitHub，等待在 ChatGPT / Codex Cloud 连接该仓库开始并行协作
 
 ---
 
@@ -20,6 +20,5 @@
   - 通过 GitHub 仓库作为 Antigravity 与 ChatGPT / Codex Cloud 的统一同步桥梁。
   - 并行工作时采用分支隔离（`agy/*` 与 `codex/*`）+ `TASKS.md` 范围锁定，避免覆盖冲突。
 - **下一步（待办）**：
-  1. 配置本地 Git `user.name` 与 `user.email`，完成首次 commit。
-  2. 关联 GitHub 远程仓库并执行首次 `git push -u origin main`。
-  3. 在 ChatGPT / Codex Cloud 中授权并连接该 GitHub 仓库。
+  1. 在 ChatGPT / Codex Cloud 中授权并连接 `QuakeSkye/ai-trend` 仓库。
+  2. 开始并行开发时，遵循 `AGENTS.md`（切独立分支 `agy/*` 或 `codex/*`，并在 `TASKS.md` 认领文件范围）。

@@ -13,5 +13,5 @@
 | ID | 任务描述 | 负责方 | 分支 | 涉及目录/文件（锁定范围） | 状态 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | T-001 | 初始化 Git 仓库与多 Agent 协作文档 | Antigravity | `main` | `.gitignore`, `AGENTS.md`, `HANDOFF.md`, `TASKS.md`, `README.md` | `DONE` |
-| T-002 | 绑定 GitHub 远程仓库 `QuakeSkye/ai-trend` 并推送初始提交 | User / Antigravity | `main` | 仓库远程配置 | `IN_PROGRESS` |
+| T-002 | 绑定 GitHub 远程仓库 `QuakeSkye/ai-trend` 并推送初始提交 | User / Antigravity | `main` | 仓库远程配置 | `DONE` |
 | T-003 | 在 ChatGPT / Codex Cloud 中连接该 GitHub 仓库 | User | - | ChatGPT GitHub 连接器 | `TODO` |

@@ -60,9 +60,96 @@ assert(html.includes('id="imgLightbox"') && html.includes('function openLightbox
 console.log('PASS Markdown / auto-loaded figures / full translation / archive / lightbox · withFull=' + withFull.length)
 
 import {splitMarkdownChunks} from './translate-full.mjs'
-import {fetchUrlContext} from './gemini.mjs'
+import {fetchUrlContext, decide, decisionModel} from './gemini.mjs'
 assert.equal(typeof fetchUrlContext, 'function', 'gemini.mjs 应导出 fetchUrlContext')
+assert.equal(typeof decide, 'function', 'gemini.mjs 应导出 decide')
+assert.equal(decisionModel, 'gemini-decision-2', '默认决策模型应为 gemini-decision-2')
 assert.equal(splitMarkdownChunks('a\n\n'.repeat(5000)).length, 1, '25KB 级长文应默认单次调用不分块')
 const wf = fs.readFileSync(path.join(base, '.github', 'workflows', 'ai-study-pipeline.yml'), 'utf8')
 assert(wf.includes('GEMINI_API_KEY') && wf.includes('scripts/run-pipeline.mjs'), 'GitHub Actions 工作流应配置完整')
-console.log('PASS 65K single-shot chunking / url_context export / GitHub Actions workflow')
+console.log('PASS 65K single-shot chunking / url_context & decisionModel export / GitHub Actions workflow')
+
+const opml = fs.readFileSync(path.join(base, 'AI.opml'), 'utf8')
+assert(opml.includes('https://news.smol.ai/rss.xml'), 'AI.opml 应包含 smol.ai AINews 免费源')
+assert(
+  opml.includes('https://www.bestblogs.dev/zh/feeds/rss?category=ai&amp;minScore=85&amp;timeFilter=1w&amp;featured=y') &&
+    opml.includes('https://www.bestblogs.dev/zh/feeds/rss?category=programming&amp;minScore=85&amp;timeFilter=1w&amp;featured=y'),
+  'AI.opml 应包含合法 XML 转义的 BestBlogs 公开精选源'
+)
+const noisyHtml = `<!doctype html>
+<html>
+<head><title>KV Cache Optimization - Tech Blog</title></head>
+<body>
+  <header><nav><a href="/">Home</a><a href="/pricing">Pricing</a></nav></header>
+  <div class="cookie-banner">Accept all cookies to continue browsing this site.</div>
+  <aside class="sidebar">Subscribe to our newsletter for weekly updates!</aside>
+  <article>
+    <h1>KV Cache Optimization in Production</h1>
+    <p>When serving long-context LLM requests across distributed GPU workers, prefix caching and KV cache reuse directly govern time-to-first-token latency and memory bandwidth pressure. Without deterministic cache eviction and block-aligned page tables, multi-tenant inference clusters suffer severe tail latency spikes during burst traffic.</p>
+    <p>In our production benchmark across 64 H100 nodes, moving from naive LRU eviction to radix-tree prefix sharing reduced median TTFT by 42% while keeping throughput stable at 18,400 tokens/sec under mixed agentic workloads.</p>
+    <pre><code>const blockSize = 16;
+function alignTokens(len) { return Math.floor(len / blockSize) * blockSize; }</code></pre>
+    <table>
+      <thead><tr><th>Strategy</th><th>TTFT p50</th><th>Throughput</th></tr></thead>
+      <tbody><tr><td>Naive LRU</td><td>410ms</td><td>14200 tok/s</td></tr><tr><td>Radix Prefix</td><td>238ms</td><td>18400 tok/s</td></tr></tbody>
+    </table>
+    <figure>
+      <img src="https://example.com/chart.png" alt="Architecture chart showing 42% speedup across H100 nodes" width="800" height="450">
+      <figcaption>Fig 1: Prefix sharing latency breakdown</figcaption>
+    </figure>
+  </article>
+  <div class="related-posts"><h3>Related Posts</h3><p>Check out other posts here.</p></div>
+</body>
+</html>`
+const defRes = extract(noisyHtml, 'https://example.com/posts/kv-cache')
+assert.equal(defRes.extractor, 'defuddle', '现代网页应优先使用 Defuddle 提取正文')
+assert(!defRes.text.includes('Accept all cookies') && !defRes.text.includes('Subscribe to our newsletter'), 'Defuddle 应剔除 cookie 横幅与侧边栏噪声')
+assert(defRes.text.includes('42% speedup') && defRes.text.includes('18,400 tokens/sec'), 'Defuddle 应完整保留正文数据与图片 alt 说明')
+assert(defRes.articleMd.includes('alignTokens') && defRes.articleMd.includes('| Radix Prefix | 238ms |'), 'Defuddle 应保留代码块与表格')
+assert.equal(defRes.images.length, 1, 'Defuddle 应保留正文配图')
+assert.equal(defRes.images[0].url, 'https://example.com/chart.png')
+assert(defRes.articleMd.includes('[[IMG:1]]'), 'Defuddle 正文 Markdown 应保留 [[IMG:1]] 占位符')
+console.log('PASS AI.opml free feeds & Defuddle extraction / noise removal / code / table / image markers')
+
+const publicDistPath = path.join(base, 'cloudflare', 'dist', 'index.html')
+assert(fs.existsSync(publicDistPath), 'cloudflare/dist/index.html 必须存在')
+const publicDist = fs.readFileSync(publicDistPath, 'utf8')
+assert(publicDist.includes('translate="no"') && publicDist.includes('content="notranslate"'), '公开页应禁止翻译插件误触发')
+const published = JSON.parse(publicDist.match(/const NEWS = (.*);\r?\nconst BUILD_STAMP = /)[1])
+assert.deepEqual(published.map(r=>r.id), rows.map(r=>r.id))
+assert(published.every(r=>!r.reading?.by))
+const local = {news:{},changedAt:{}}
+const changeArticle = new Function('state','storageBlocked','saveState','render','showToast',
+  publicDist.slice(publicDist.indexOf('function changeNewsState('),publicDist.indexOf('function renderNewsView('))+';return changeNewsState'
+)(local,true,()=>{},()=>{},()=>{})
+changeArticle('a',1)
+const first = local.changedAt.a
+changeArticle('b',2)
+assert.equal(local.changedAt.a,first)
+changeArticle('a',0,true)
+assert(!local.news.a && local.changedAt.a > first && local.news.b === 2)
+for(const page of [html,publicDist]) {
+  const template = page.replace(/const NEWS = .*;/,'')
+  for(const label of ['结构化中文精读','原文配图已按原位自动加载','中文全文翻译','reading?.by']) assert(!template.includes(label),label)
+}
+console.log('PASS published articles',published.length,'full text',published.filter(r=>r.fullHtml).length)
+for (const forbidden of [
+  '面试题库',
+  '今日刷题',
+  '8周题库',
+  'const QA =',
+  'examDate',
+  '/api/auth',
+  '/api/state',
+  '/api/logout',
+  'STUDY_PASSCODE',
+  'passcode',
+  '访问口令',
+  '云端进度同步',
+  'ADMIN_LOGIN_PATH',
+  'Q01',
+]) {
+  assert(!publicDist.includes(forbidden), `公开静态产物零泄漏检查失败，发现敏感标识: ${forbidden}`)
+}
+assert(html.includes('translate="no"') && !html.includes('authModal'), '完整工作台应移除口令弹窗并禁止翻译插件误触发')
+console.log('PASS Zero-leak public/private split audit on cloudflare/dist/index.html')

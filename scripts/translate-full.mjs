@@ -195,7 +195,7 @@ export async function main() {
   const idIdx = args.indexOf('--id')
   const onlyId = idIdx >= 0 ? args[idIdx + 1] : ''
 
-  const allItems = files().flatMap(read).filter((r) => !onlyId || r.id === onlyId)
+  const allItems = files().reverse().flatMap(read).filter((r) => !onlyId || r.id === onlyId)
   let translated = 0
   let cached = 0
   let failed = 0
@@ -238,7 +238,7 @@ export async function main() {
   })
 
   console.log({total: allItems.length, translated, cached, pending: Math.max(0, todo.length - batch.length), failed})
-  if (abort && translated === 0 && cached === 0) process.exitCode = 1
+  if (abort) process.exitCode = 1
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

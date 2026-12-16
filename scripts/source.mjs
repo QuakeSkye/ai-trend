@@ -1,4 +1,6 @@
+import {verifyPost} from './selection.mjs'
 import {parseHTML} from 'linkedom'
+import Defuddle from 'defuddle'
 import {Readability} from '@mozilla/readability'
 import fs from 'node:fs'
 import {execFile} from 'node:child_process'
@@ -137,26 +139,80 @@ function pickImageUrl(el, baseUrl, seenUrls) {
   }
 }
 
+function tryDefuddle(html, url) {
+  try {
+    const {document: defDoc} = parseHTML(html)
+    if (!defDoc.styleSheets) defDoc.styleSheets = []
+    if (defDoc.defaultView && !defDoc.defaultView.getComputedStyle) {
+      defDoc.defaultView.getComputedStyle = () => ({display: ''})
+    }
+    if (url) defDoc.URL = url
+    const res = new Defuddle(defDoc, {url, removeImages: false, useAsync: false}).parse()
+    if (!res?.content) return null
+    const candidateRoot = parseHTML('<html><body>' + res.content + '</body></html>').document.body
+    const textLen = clean(candidateRoot.textContent).length
+    if (textLen < 250) return null
+    return {
+      root: candidateRoot,
+      title: clean(res.title || ''),
+      author: clean(res.author || ''),
+      published: clean(res.published || ''),
+      textLen,
+    }
+  } catch {
+    return null
+  }
+}
+
 export function extract(html, url = 'https://example.com/') {
   const {document: d} = parseHTML(html)
-  const title = clean(d.querySelector('h1')?.textContent || d.title || '')
-  if (/just a moment|access denied|captcha|verify you are human|not found|attention required|blocked request/i.test(title)) {
+  const rawTitle = clean(d.querySelector('h1')?.textContent || d.title || '')
+  if (/just a moment|access denied|captcha|verify you are human|not found|attention required|blocked request/i.test(rawTitle)) {
     throw Error('非正文页')
   }
-  for (const el of d.querySelectorAll('style,script,noscript,svg,nav,footer,aside,form,iframe,button,.comments,.sidebar,.post-footer,.related-articles,[role=navigation]')) {
-    el.remove()
-  }
-  let root =
-    d.querySelector('.article-body,.article-content,.post-content,.blog-content,.body.markup,.doc-content,.entry-content,article .prose,.markdown-body,article') ||
-    d.querySelector('main')
-  if (!root || clean(root.textContent).length < 400) {
-    const safe = d.cloneNode(true)
-    let p
-    try {
-      p = new Readability(safe, {charThreshold: 180}).parse()
-    } catch {}
-    if (p?.content && p.textContent.length > (root?.textContent.length || 0)) {
-      root = parseHTML('<html><body>' + p.content + '</body></html>').document.body
+
+  let title = rawTitle
+  let root = null
+  let extractor = ''
+
+  const defuddled = tryDefuddle(html, url)
+  const rawArticleEl = d.querySelector('article,main')
+  const rawTextLen = rawArticleEl ? clean(rawArticleEl.textContent).length : 0
+  const rawHasAltOnlyImg = [...(rawArticleEl || d).querySelectorAll('img[alt]')].some(
+    (img) => !img.getAttribute('src') && clean(img.getAttribute('alt')).length >= 30
+  )
+  const defuddledHasAltOnlyImg = defuddled
+    ? [...defuddled.root.querySelectorAll('img[alt]')].some(
+        (img) => !img.getAttribute('src') && clean(img.getAttribute('alt')).length >= 30
+      )
+    : false
+
+  if (
+    defuddled &&
+    !(rawTextLen > 0 && defuddled.textLen < rawTextLen * 0.5) &&
+    !(rawHasAltOnlyImg && !defuddledHasAltOnlyImg)
+  ) {
+    root = defuddled.root
+    title = defuddled.title || rawTitle
+    extractor = 'defuddle'
+  } else {
+    for (const el of d.querySelectorAll('style,script,noscript,svg,nav,footer,aside,form,iframe,button,.comments,.sidebar,.post-footer,.related-articles,[role=navigation]')) {
+      el.remove()
+    }
+    root =
+      d.querySelector('.article-body,.article-content,.post-content,.blog-content,.body.markup,.doc-content,.entry-content,article .prose,.markdown-body,article') ||
+      d.querySelector('main')
+    if (root) extractor = 'selector'
+    if (!root || clean(root.textContent).length < 400) {
+      const safe = d.cloneNode(true)
+      let p
+      try {
+        p = new Readability(safe, {charThreshold: 180}).parse()
+      } catch {}
+      if (p?.content && p.textContent.length > (root?.textContent.length || 0)) {
+        root = parseHTML('<html><body>' + p.content + '</body></html>').document.body
+        extractor = 'readability'
+      }
     }
   }
   if (!root) throw Error('无独立正文')
@@ -285,7 +341,7 @@ export function extract(html, url = 'https://example.com/') {
   }
 
   const articleMd = mdBlocks.join('\n\n') || text
-  return {title, text, images, articleMd}
+  return {title, text, images, articleMd, extractor}
 }
 
 export async function source(url, refresh = false, preserveLegacyText = false) {
@@ -311,29 +367,120 @@ export async function source(url, refresh = false, preserveLegacyText = false) {
     }
     fetchedBy = 'hn-api'
   } else {
-    try {
-      a = extract(await get(url), url)
-    } catch (localErr) {
-      const secret = process.env.GEMINI_API_KEY || env.GEMINI_API_KEY
-      if (process.env.GEMINI_URL_CONTEXT_FALLBACK === '0' || !secret) {
-        throw localErr
+    const xMatch = url.match(/^https:\/\/(?:(?:mobile|www)\.)?(?:x\.com|twitter\.com)\/([A-Za-z0-9_]+)\/(?:status|article)\/(\d+)/i)
+    if (xMatch) {
+      const fetchTweet = async (u, id) => {
+        const res = JSON.parse(await get(`https://api.fxtwitter.com/${u}/status/${id}`))
+        return res?.tweet || null
       }
+      const extractTweetText = (tw) => {
+        if (!tw) return ''
+        const blocks = tw.article?.content?.blocks
+        const articleBody = Array.isArray(blocks)
+          ? blocks.map((b) => clean(b?.text || '')).filter(Boolean).join('\n\n')
+          : clean(tw.article?.text || '')
+        return articleBody || clean(tw.text || tw.raw_text?.text || '')
+      }
+      const t = await fetchTweet(xMatch[1], xMatch[2])
+      if (!t) throw Error('X 推文不存在或不可访问')
+
+      const handle = verifyPost(t, xMatch[1], xMatch[2])
+      const authorName = t.author?.name ? `${t.author.name} (@${handle})` : `@${handle}`
+      const mainText = extractTweetText(t)
+
+      // 沿父回复链向上回溯最多 3 层，还原“原提问 + 工程师回答”完整问答上下文
+      const parentChain = []
+      let cur = t
+      for (let depth = 0; depth < 3 && cur?.replying_to && cur?.replying_to_status; depth++) {
+        try {
+          const p = await fetchTweet(cur.replying_to, cur.replying_to_status)
+          if (!p) break
+          verifyPost(p, cur.replying_to, String(cur.replying_to_status))
+          const pText = extractTweetText(p)
+          if (pText) {
+            const pHandle = p.author?.screen_name || cur.replying_to
+            const pLabel = p.author?.name ? `${p.author.name} (@${pHandle})` : `@${pHandle}`
+            parentChain.unshift(`【原提问 / 上文】${pLabel}：\n${pText}`)
+          }
+          cur = p
+        } catch {
+          break
+        }
+      }
+
+      const quoteText = t.quote
+        ? `【引用原帖】@${t.quote.author?.screen_name || 'unknown'}${t.quote.article?.title ? ` · ${clean(t.quote.article.title)}` : ''}：\n${extractTweetText(t.quote)}`
+        : ''
+      const replyBody = (parentChain.length || t.quote) ? `【发帖人观点】${authorName}：\n${mainText}` : mainText
+
+      const fullText = [
+        authorName,
+        t.article?.title ? `## ${clean(t.article.title)}` : '',
+        ...parentChain,
+        replyBody,
+        quoteText,
+      ]
+        .filter(Boolean)
+        .join('\n\n')
+
+      if (fullText.length < 50) throw Error('X 推文正文不足')
+
+      const collectPhotos = (tw) => tw?.media?.photos || []
+      const rawPhotos = [...collectPhotos(t), ...collectPhotos(t.quote)]
+      const imgs = rawPhotos
+        .map((p, idx) => (p?.url && /^https:\/\//i.test(p.url) ? {id: idx + 1, url: p.url, alt: clean(p.altText || ''), caption: clean(p.altText || 'X 原帖配图')} : null))
+        .filter(Boolean)
+
+      const isReply = parentChain.length > 0
+      const isArticle = Boolean(t.article?.title)
+      const isQuote = Boolean(t.quote)
+      const kindTag = isArticle ? 'X 长文' : isReply ? 'X 问答回复' : isQuote ? 'X 引用点评' : 'X 原帖'
+
+      a = {
+        title: isArticle ? clean(t.article.title) : `${kindTag} · ${authorName}`,
+        text: fullText,
+        images: imgs,
+        articleMd: fullText,
+        xMeta: {
+          handle,
+          author: t.author?.name || handle,
+          createdAt: t.created_at || '',
+          likes: t.likes ?? 0,
+          retweets: t.retweets ?? 0,
+          replies: t.replies ?? 0,
+          isReply,
+          isQuote,
+          isArticle,
+          parentAuthor: cur !== t && cur?.author?.screen_name ? `@${cur.author.screen_name}` : '',
+        },
+      }
+      fetchedBy = 'fxtwitter-api'
+    } else {
       try {
-        const {fetchUrlContext} = await import('./gemini.mjs')
-        const fb = await fetchUrlContext(url)
-        if (!fb.text || fb.text.length < 250 || /enable javascript to (run|continue)|sign in to continue reading|this post is for paid subscribers/i.test(fb.text)) {
-          throw Error('URL Context 正文受限')
+        a = extract(await get(url), url)
+        fetchedBy = a.extractor === 'defuddle' ? 'local-defuddle' : 'local-readability'
+      } catch (localErr) {
+        const secret = process.env.GEMINI_API_KEY || env.GEMINI_API_KEY
+        if (process.env.GEMINI_URL_CONTEXT_FALLBACK === '0' || !secret) {
+          throw localErr
         }
-        a = {
-          title: fb.title || existing?.title || url,
-          text: fb.text,
-          images: [],
-          articleMd: fb.articleMd,
+        try {
+          const {fetchUrlContext} = await import('./gemini.mjs')
+          const fb = await fetchUrlContext(url)
+          if (!fb.text || fb.text.length < 250 || /enable javascript to (run|continue)|sign in to continue reading|this post is for paid subscribers/i.test(fb.text)) {
+            throw Error('URL Context 正文受限')
+          }
+          a = {
+            title: fb.title || existing?.title || url,
+            text: fb.text,
+            images: [],
+            articleMd: fb.articleMd,
+          }
+          fetchedBy = 'gemini-url-context'
+        } catch (fbErr) {
+          const localReason = String(localErr.message || '').trim().split(/\r?\n/).filter(Boolean).pop() || '本地抓取失败'
+          throw Error(`${localReason}（url_context 兜底失败: ${fbErr.message}）`)
         }
-        fetchedBy = 'gemini-url-context'
-      } catch (fbErr) {
-        const localReason = String(localErr.message || '').trim().split(/\r?\n/).filter(Boolean).pop() || '本地抓取失败'
-        throw Error(`${localReason}（url_context 兜底失败: ${fbErr.message}）`)
       }
     }
   }
@@ -347,6 +494,7 @@ export async function source(url, refresh = false, preserveLegacyText = false) {
     articleMd: a.articleMd || a.text,
     articleMdHash: key(a.articleMd || a.text),
     fetchedBy,
+    ...(a.xMeta ? {xMeta: a.xMeta} : {}),
     url,
     hash,
     at: new Date().toISOString(),

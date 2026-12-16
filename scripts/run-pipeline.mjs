@@ -107,11 +107,15 @@ if (!skipGdrive && hasDriveToken()) {
 
 const previewLocked = fs.existsSync(path.join(baseDir, '仅本地预览'))
 if (!skipDeploy && (forceDeploy || !previewLocked)) {
-  const cfBin = path.join(baseDir, 'cloudflare', 'node_modules', '.bin', process.platform === 'win32' ? 'cf.cmd' : 'cf')
+  const cfBin = path.join(baseDir, 'cloudflare', 'node_modules', 'cf', 'bin', 'cf')
+  if (forceDeploy && !fs.existsSync(cfBin)) throw Error('缺少 Cloudflare 依赖')
   if (fs.existsSync(cfBin)) {
-    const s6 = await runStep('cf-deploy', cfBin, ['deploy'], {
+    const cfDir = path.join(baseDir, 'cloudflare')
+    await runStep('cf-test',process.execPath,['test/worker.test.mjs'],{cwd:cfDir})
+    await runStep('cf-bindings',process.execPath,['test/check-bindings.mjs'],{cwd:cfDir})
+    const s6 = await runStep('cf-deploy', process.execPath, [cfBin,'deploy'], {
       cwd: path.join(baseDir, 'cloudflare'),
-      allowFail: !forceDeploy,
+      allowFail: false,
     })
     timings.push(s6)
   }

@@ -2,6 +2,7 @@ import {env,curl,proxy} from './source.mjs'
 import {spawn} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 export const model=process.env.GEMINI_MODEL||env.GEMINI_MODEL||'gemini-3.8-flash'
+export const decisionModel=process.env.GEMINI_DECISION_MODEL||env.GEMINI_DECISION_MODEL||'gemini-decision-2'
 export const effort=(process.env.GEMINI_THINKING_LEVEL||env.GEMINI_THINKING_LEVEL||'low').toLowerCase()
 export async function api(method,payload){
  const secret=process.env.GEMINI_API_KEY||env.GEMINI_API_KEY
@@ -27,6 +28,21 @@ export async function generate(prompt,selected=model,level=effort){
  const text=c.content.parts.filter(p=>!p.thought).map(p=>p.text||'').join('')
  let data;try{data=JSON.parse(text)}catch{throw Error('JSON parse failed')}
  return {data,model:result.modelVersion,usage:result.usageMetadata}
+}
+export async function decide(input,questions,selected=decisionModel){
+ if(!/^[a-z0-9.-]+$/.test(selected))throw Error('invalid decision model')
+ const result=await api('decisions',{model:selected,input,questions})
+ if(result?.prompt_feedback?.block_reason)throw Error('decision blocked: '+result.prompt_feedback.block_reason)
+ if(!result?.answers)throw Error('empty decision answers')
+ return {answers:result.answers,usage:result.usage,model:selected}
+}
+export async function searchWithGrounding(prompt,selected=model){
+ if(!/^[a-z0-9.-]+$/.test(selected))throw Error('invalid model')
+ const result=await api('models/'+selected+':generateContent',{contents:[{role:'user',parts:[{text:prompt}]}],tools:[{google_search:{}}],generationConfig:{temperature:0,thinkingConfig:{thinkingLevel:'low'},maxOutputTokens:8192}})
+ const c=result.candidates?.[0]
+ const text=(c?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('')
+ const chunks=c?.groundingMetadata?.groundingChunks||[]
+ return {text,chunks}
 }
 export async function generateText(prompt,selected=model,level=effort){
  if(!/^[a-z0-9.-]+$/.test(selected))throw Error('invalid model')

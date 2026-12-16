@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" translate="no">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
 <title>AI 面试与前沿工作台</title>
 <style>
 *{box-sizing:border-box}
@@ -160,7 +161,8 @@ details.scope summary{cursor:pointer;font-weight:700;color:#2b446c}
   .rate-bar{grid-template-columns:1fr}
 }
 .readmore code{background:#eaf0fb;padding:2px 4px;border-radius:4px}
-.readmore pre{overflow:auto;background:#eaf0fb;padding:14px;border-radius:10px;line-height:1.65}
+.readmore pre{overflow:auto;background:var(--code-bg);color:var(--code-ink);padding:14px;border-radius:10px;line-height:1.65}
+.readmore pre code{background:transparent;color:inherit;padding:0;border-radius:0}
 .readmore blockquote{margin:1em 0;padding-left:14px;border-left:3px solid #97b0f2}
 .readmore li{line-height:1.8;margin-bottom:5px}
 .reader-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
@@ -200,6 +202,7 @@ details.scope summary{cursor:pointer;font-weight:700;color:#2b446c}
     <div class="head-meta">
       <span id="stamp"></span>
       <span id="syncBadge" class="pill">本地模式</span>
+      <button id="logoutBtn" type="button" class="ghost" hidden>退出登录</button>
     </div>
   </header>
 
@@ -215,7 +218,6 @@ details.scope summary{cursor:pointer;font-weight:700;color:#2b446c}
       <button id="exportMD" type="button">下载保留的全文 (.md)</button>
       <button id="exportState" type="button" class="ghost">备份全部进度 (.json)</button>
       <button id="restoreBtn" type="button" class="ghost">恢复进度</button>
-      <button id="unlockBtn" type="button" class="ghost" hidden>解锁云同步</button>
       <input id="fileInput" hidden type="file" accept=".json">
     </div>
   </details>
@@ -251,19 +253,6 @@ details.scope summary{cursor:pointer;font-weight:700;color:#2b446c}
 </dialog>
 <div id="toast" hidden role="status"></div>
 
-<div id="authModal" class="modal-mask" hidden>
-  <div class="modal">
-    <h3>🔒 解锁云端进度同步</h3>
-    <p style="font-size:14px;color:var(--muted);margin:6px 0">输入访问口令后，手机与电脑的刷题进度和收藏将通过 Cloudflare KV 自动双向同步。</p>
-    <input id="passInput" type="password" placeholder="输入访问口令" autocomplete="current-password">
-    <div style="display:flex;gap:8px;justify-content:flex-end">
-      <button id="passSkip" type="button" class="ghost">暂仅本地使用</button>
-      <button id="passSubmit" type="button" class="primary">验证并同步</button>
-    </div>
-    <p id="passErr" style="color:var(--bad);font-size:13px;margin:8px 0 0"></p>
-  </div>
-</div>
-
 <script>
 const NEWS = /*NEWS*/;
 const QA = /*QUESTIONS*/;
@@ -287,21 +276,16 @@ const QA_BY_ID = new Map(QA.map((item) => [item.id, item]));
 
 const q = (s) => document.querySelector(s);
 function renderArticleContent(host, r, tab = 'digest') {
-  if (tab === 'full') {
-    if (r.fullHtml) {
-      host.append(make('small', 'Gemini 3.8 Flash 全文翻译 · 原文配图已按原位自动加载'));
-      const content = make('div');
-      content.innerHTML = r.fullHtml;
-      host.append(content);
-    } else if (r.zhFull?.trim()) {
-      host.append(make('small', '核心原文中文译文'));
-      appendReading(host, r.zhFull);
-    } else {
-      host.append(make('p', '该来源站点存在反爬或访问限制，暂未自动抓取到完整原文，可先阅读中文精读或点击上方「查看原文 ↗」。'));
-    }
+  if (tab === 'full' && r.fullHtml?.trim()) {
+    const full = make('div');
+    full.innerHTML = r.fullHtml;
+    host.append(full);
     return;
   }
-  host.append(make('small', (r.reading?.by || '中文整理') + ' · 结构化中文精读（关键图表已自动加载）'));
+  if (tab === 'full' && r.zhFull?.trim()) {
+    appendReading(host, r.zhFull);
+    return;
+  }
   const content = make('div');
   if (r.formatted) content.innerHTML = r.formatted;
   else appendReading(content, r.zh);
@@ -361,18 +345,13 @@ function loadLocalState() {
     const raw = localStorage.getItem(STATE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return {
-        updatedAt: parsed.updatedAt || 0,
-        examDate: parsed.examDate || getBJTDateStr(60),
-        news: parsed.news && typeof parsed.news === 'object' ? parsed.news : {},
-        qa: parsed.qa && typeof parsed.qa === 'object' ? parsed.qa : {},
-      };
+      return mergeStates(defaultState(), parsed);
     }
     const legacyRaw = localStorage.getItem(LEGACY_KEY);
     if (legacyRaw) {
       const legacy = JSON.parse(legacyRaw);
       const migrated = defaultState();
-      migrated.updatedAt = Date.now();
+      // Legacy selections have no reliable modification date.
       for (const [id, v] of Object.entries(legacy || {})) {
         if (NEWS_BY_ID.has(id) && (v === 1 || v === 2)) {
           migrated.news[id] = v;
@@ -388,7 +367,7 @@ function loadLocalState() {
   return defaultState();
 }
 
-state = loadLocalState();
+state = mergeStates(null, loadLocalState());
 
 let view = 0;
 let newsMode = 0; // 0=收件箱 1=已保留 2=回收站
@@ -427,8 +406,14 @@ function showToast(msg, undoFn) {
   }, 4500);
 }
 
-function saveState(touch = true) {
-  if (touch) state.updatedAt = Date.now();
+function markChange(group, id) {
+  const at = Math.max(Date.now(), state.updatedAt + 1);
+  state.updatedAt = at;
+  if (group === 'examDate') state.changedAt.examDate = at;
+  else state.changedAt[group][id] = at;
+}
+
+function saveState(sync = true) {
   if (!storageBlocked) {
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify(state));
@@ -436,54 +421,95 @@ function saveState(touch = true) {
       storageBlocked = true;
     }
   }
-  if (cloudAvailable && cloudUnlocked) {
+  if (sync && cloudAvailable && cloudUnlocked) {
     setSyncBadge('同步中…', 'warn');
     clearTimeout(syncTimer);
     syncTimer = setTimeout(pushCloudState, 350);
   }
 }
 
-function mergeStates(local, remote) {
-  if (!remote || typeof remote !== 'object') return local;
+function mergeStates(a, b) {
+  // A clock without a value is a reset. Keep it across exports and offline merges.
+  const time = (v) => Number.isSafeInteger(v) && v >= 0 && v < 8640000000000000 ? v : 0;
   const out = {
-    updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0),
-    examDate:
-      (remote.updatedAt || 0) >= (local.updatedAt || 0)
-        ? remote.examDate || local.examDate
-        : local.examDate || remote.examDate,
-    news: { ...(remote.news || {}), ...(local.news || {}) },
-    qa: { ...(remote.qa || {}) },
+    updatedAt: Math.max(time(a?.updatedAt), time(b?.updatedAt)),
+    examDate: '',
+    changedAt: { examDate: 0, news: {}, qa: {} },
+    news: {},
+    qa: {},
   };
-  if ((remote.updatedAt || 0) > (local.updatedAt || 0)) {
-    out.news = { ...(local.news || {}), ...(remote.news || {}) };
-  }
-  for (const [id, lv] of Object.entries(local.qa || {})) {
-    const rv = out.qa[id];
-    if (!rv || (lv.last || '') >= (rv.last || '')) {
-      out.qa[id] = lv;
+  for (const src of [a, b]) {
+    if (!src || typeof src !== 'object') continue;
+    // Older backups had only one timestamp. Snapshot it once per existing record.
+    const legacy = time(src.updatedAt);
+    const exam = time(src.changedAt?.examDate ?? legacy);
+    if (src.examDate && (exam > out.changedAt.examDate ||
+        (exam === out.changedAt.examDate && src.examDate > out.examDate))) {
+      out.examDate = src.examDate;
+      out.changedAt.examDate = exam;
+      out.updatedAt = Math.max(out.updatedAt, exam);
+    }
+    for (const group of ['news', 'qa']) {
+      const values = src[group] || {};
+      const stamps = src.changedAt?.[group] || {};
+      const clock = out.changedAt[group];
+      const ids = new Set([...Object.keys(values), ...Object.keys(stamps)]);
+      for (const id of ids) {
+        if (id === '__proto__') continue;
+        const at = time(stamps[id] ?? legacy);
+        const value = Object.hasOwn(values, id) ? values[id] : null;
+        // For simultaneous edits choose deterministically, preferring a reset.
+        if (Object.hasOwn(clock, id) && (at < clock[id] ||
+            (at === clock[id] && value != null && (!Object.hasOwn(out[group], id) || JSON.stringify(value) <= JSON.stringify(out[group][id]))))) continue;
+        clock[id] = at;
+        out.updatedAt = Math.max(out.updatedAt, at);
+        if (value == null) delete out[group][id];
+        else out[group][id] = value;
+      }
     }
   }
   return out;
 }
 
+let syncing = false;
+let queued = false;
+
 async function pushCloudState() {
+  if (syncing) {
+    queued = true;
+    return;
+  }
   if (!cloudAvailable || !cloudUnlocked) return;
+  syncing = true;
   try {
     const res = await fetch('/api/state', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(state),
     });
-    if (res.status === 401) {
+    if (res.status === 401 || res.status === 404) {
       cloudUnlocked = false;
-      setSyncBadge('🔒 需重新解锁', 'warn');
-      q('#unlockBtn').hidden = false;
+      setSyncBadge('会话已过期', 'warn');
+      q('#logoutBtn').hidden = true;
       return;
     }
     if (!res.ok) throw new Error('HTTP ' + res.status);
+    const result = await res.json();
+    const merged = mergeStates(state, result.state);
+    if (JSON.stringify(merged) !== JSON.stringify(state)) {
+      state = merged;
+      saveState(false);
+      render();
+    }
     setSyncBadge('☁️ 云端已同步', 'ok');
   } catch {
     setSyncBadge('本地暂存(离线)', 'warn');
+  } finally {
+    syncing = false;
+    if (queued) {
+      queued = false;
+      pushCloudState();
+    }
   }
 }
 
@@ -491,28 +517,23 @@ async function initCloudSync() {
   if (!isHttp) return;
   try {
     const res = await fetch('/api/state', { cache: 'no-store' });
-    if (res.status === 404) {
+    if (res.status === 404 || res.status === 401) {
       cloudAvailable = false;
+      cloudUnlocked = false;
+      q('#logoutBtn').hidden = true;
       setSyncBadge('本地模式', '');
       return;
     }
     cloudAvailable = true;
-    if (res.status === 401) {
-      cloudUnlocked = false;
-      setSyncBadge('🔒 未解锁云同步', 'warn');
-      q('#unlockBtn').hidden = false;
-      q('#authModal').hidden = false;
-      return;
-    }
     if (res.ok) {
       cloudUnlocked = true;
-      q('#unlockBtn').hidden = true;
+      q('#logoutBtn').hidden = false;
       const remote = await res.json();
       state = mergeStates(state, remote);
       saveState(false);
-      setSyncBadge('☁️ 云端已同步', 'ok');
+      setSyncBadge('☁️ 已登录 · 云端同步', 'ok');
       render();
-      if ((state.updatedAt || 0) > ((remote && remote.updatedAt) || 0)) {
+      if (JSON.stringify(state) !== JSON.stringify(mergeStates(null, remote))) {
         pushCloudState();
       }
     }
@@ -521,32 +542,11 @@ async function initCloudSync() {
   }
 }
 
-q('#unlockBtn').onclick = () => {
-  q('#passErr').textContent = '';
-  q('#authModal').hidden = false;
-};
-q('#passSkip').onclick = () => {
-  q('#authModal').hidden = true;
-};
-q('#passSubmit').onclick = async () => {
-  const passcode = q('#passInput').value.trim();
-  if (!passcode) return;
-  q('#passErr').textContent = '验证中...';
+q('#logoutBtn').onclick = async () => {
   try {
-    const res = await fetch('/api/auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ passcode }),
-    });
-    if (!res.ok) {
-      q('#passErr').textContent = '口令不正确，请重试';
-      return;
-    }
-    q('#authModal').hidden = true;
-    q('#passInput').value = '';
-    await initCloudSync();
-  } catch {
-    q('#passErr').textContent = '网络请求失败';
+    await fetch('/api/logout', { method: 'POST' });
+  } finally {
+    location.replace('/');
   }
 };
 
@@ -607,7 +607,8 @@ function rateQuestion(id, level, advance = true) {
     count: ((prev && prev.count) || 0) + 1,
     last: today,
   };
-  saveState(true);
+  markChange('qa', id);
+  saveState();
   if (advance && view === 0 && queueIndex < activeQueue.length) {
     queueIndex++;
   }
@@ -617,7 +618,8 @@ function rateQuestion(id, level, advance = true) {
     if (prev) state.qa[id] = prev;
     else delete state.qa[id];
     if (advance && view === 0 && queueIndex > 0) queueIndex--;
-    saveState(true);
+    markChange('qa', id);
+    saveState();
     render();
   });
 }
@@ -1304,6 +1306,7 @@ function changeNewsState(id, nextState, undo = false) {
   const old = state.news[id] || 0;
   if (nextState === 0) delete state.news[id];
   else state.news[id] = nextState;
+  markChange('news', id);
   saveState(true);
   render();
   if (!undo) {
@@ -1479,16 +1482,12 @@ function renderNewsListOnly(lane, today) {
     card.append(top, by, make('h2', r.title), make('p', r.body));
     if (r.tip) card.append(make('p', r.tip));
 
-    const label = r.reading ? (r.reading.kind === '短讯' ? '原帖解读' : '中文精读') : '旧版导读 · 待复核';
     const rowBtns = make('div', '', 'actions-row');
-    const figNote = r.images?.length ? ` · 含 ${r.images.length} 图` : '';
-    rowBtns.append(readingButton(r, `📖 ${label} · ${r.zh.length} 字`, label, 'digest'));
-    if (r.fullHtml) {
-      const fullBtn = readingButton(r, `📄 原文全译${figNote || ` · ${r.fullChars || ''} 字`}`, '原文全译', 'full');
+    rowBtns.append(readingButton(r, '精读', '精读'));
+    if (r.fullHtml?.trim() || r.zhFull?.trim()) {
+      const fullBtn = readingButton(r, '全文', '全文', 'full');
       fullBtn.classList.add('full-read-btn');
       rowBtns.append(fullBtn);
-    } else if (r.zhFull?.trim()) {
-      rowBtns.append(readingButton(r, '核心原文中文译文', '旧版译文', 'full'));
     }
     card.append(rowBtns);
 
@@ -1569,11 +1568,12 @@ function closeReader(restoreFocus = true) {
 }
 
 function openReader(btn, r, kind, initialTab = 'digest') {
-  const activeTab = initialTab === true ? 'full' : initialTab === false ? 'digest' : initialTab;
+  const hasFull = Boolean(r.fullHtml?.trim() || r.zhFull?.trim());
+  const activeTab = hasFull && (initialTab === true || initialTab === 'full') ? 'full' : 'digest';
   readingFrom?.setAttribute('aria-expanded', 'false');
   readingFrom = btn;
   btn.setAttribute('aria-expanded', 'true');
-  q('#readerKind').textContent = activeTab === 'full' ? '原文全译（含图）' : kind;
+  q('#readerKind').textContent = kind === '关联工程案例' ? kind : r.cat || '阅读';
   const heading = make('h2', r.title);
   heading.id = 'readerTitle';
   const meta = make('div', '', 'reader-meta');
@@ -1584,16 +1584,17 @@ function openReader(btn, r, kind, initialTab = 'digest') {
   srcLink.rel = 'noopener noreferrer';
   meta.append(srcLink);
 
-  const hasFull = Boolean(r.fullHtml || r.zhFull?.trim());
-  const tabs = make('div', '', 'reader-tabs');
-  const digestTab = make('button', '📖 中文精读', activeTab === 'digest' ? 'active' : '', () => openReader(btn, r, kind, 'digest'));
-  digestTab.type = 'button';
-  const figSuffix = r.images?.length ? ` · ${r.images.length} 图` : '';
-  const fullTab = make('button', `📄 原文全译${figSuffix}`, activeTab === 'full' ? 'active' : '', () => openReader(btn, r, kind, 'full'));
-  fullTab.type = 'button';
-  if (!hasFull) fullTab.disabled = true;
-  tabs.append(digestTab, fullTab);
-  meta.append(tabs);
+  if (hasFull) {
+    const tabs = make('div', '', 'reader-tabs');
+    for (const [tab, label] of [['digest', '精读'], ['full', '全文']]) {
+      const selected = tab === activeTab;
+      const control = make('button', label, selected ? 'active' : '', () => openReader(btn, r, kind, tab));
+      control.type = 'button';
+      control.setAttribute('aria-pressed', String(selected));
+      tabs.append(control);
+    }
+    meta.append(tabs);
+  }
 
   const host = make('div', '', 'readmore');
   if (activeTab === 'digest' && kind === '关联工程案例') {
@@ -1614,7 +1615,7 @@ q('#readerTop').onclick = () => {
 };
 reader.addEventListener('cancel', e => { e.preventDefault(); closeReader(); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && reader.open && q('#authModal').hidden && !q('#imgLightbox')?.open) {
+  if (e.key === 'Escape' && reader.open && !q('#imgLightbox')?.open) {
     e.preventDefault();
     closeReader();
   }
@@ -1672,6 +1673,7 @@ q('#stamp').textContent = `构建于 ${BUILD_STAMP} 北京时间`;
 q('#examDateInput').onchange = (e) => {
   if (e.target.value) {
     state.examDate = e.target.value;
+    markChange('examDate');
     saveState(true);
     render();
     showToast('已更新面试目标日期');
@@ -1719,8 +1721,9 @@ q('#fileInput').onchange = async (e) => {
       showToast('已合并恢复全部刷题与收藏进度');
     } else if (parsed.format === LEGACY_KEY && parsed.state) {
       for (const [id, v] of Object.entries(parsed.state)) {
-        if (!Object.hasOwn(state.news, id) && NEWS_BY_ID.has(id) && (v === 1 || v === 2)) {
+        if (!Object.hasOwn(state.changedAt.news, id) && NEWS_BY_ID.has(id) && (v === 1 || v === 2)) {
           state.news[id] = v;
+          markChange('news', id);
         }
       }
       saveState(true);
@@ -1739,7 +1742,9 @@ q('#fileInput').onchange = async (e) => {
 window.addEventListener('storage', (e) => {
   if (e.key === STATE_KEY && e.newValue) {
     try {
-      state = JSON.parse(e.newValue);
+      const incoming = JSON.parse(e.newValue);
+      state = mergeStates(incoming, state);
+      if (JSON.stringify(state) !== JSON.stringify(incoming)) saveState(false);
       render();
     } catch {}
   }

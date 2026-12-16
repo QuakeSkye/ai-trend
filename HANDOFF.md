@@ -12,6 +12,13 @@
 
 ## 交接记录
 
+### 2026-12-16 | Codex | codex/reader-quality
+
+- 在 f2c61c2 后的本地工作上继续开发。公开版重新排版，私有版逐条合并学习状态，撤销也保留时间戳。86 篇中 85 篇有全文，其中 55 篇含图。
+- X 发帖账号与帖子 ID 分别核对，允许父帖、引用和个人回复。两阶段筛选缓存有效期 45 天，只有提供可验证知识、机制或技巧的内容进入精读。
+- 先运行 node 生成.cjs，再运行 node scripts/selection.test.mjs、node scripts/reading.test.mjs 以及 npm --prefix cloudflare test。公开模板必须入库。node scripts/stage-published.mjs 仅暂存简报所用原文和翻译，临时候选保留在本机。
+- 在仅有 Git 文件的临时目录重新安装依赖、构建、测试及 cf deploy --dry-run 通过。Actions 手动运行默认仅验证。线上仅确认旧 STUDY_PASSCODE，管理员三项绑定缺失，未切换生产环境。GitHub Actions 实际发布仍待验证。
+
 ### 2026-12-16 | Antigravity | `main`
 - **已完成**：
   1. **项目全量合并迁入**：将原 `AI-Lab`（简报、本地精读、8 周 64 道面试题库、知识库、抓取/翻译脚本及 Cloudflare Worker）全部迁移进本仓库，`.env` / `.gdrive-sync.json` / `node_modules` 继续由 `.gitignore` 严格忽略。

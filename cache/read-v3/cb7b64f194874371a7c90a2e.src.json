@@ -1,0 +1,23 @@
+{
+  "title": "X 原帖 · Thariq (@trq212)",
+  "text": "Thariq (@trq212)\n\nI think the best way to build complex new projects with agents is to: - write a detailed spec, ask the model to interview you - make interactive html mockups that cover the core flows, design, etc (iterate until it feels good) - give the agent that context and break down the work, build it piece by piece - iterate as needed - if you end up diverging too much, throw it out and start again with the new information you've learned one shotting from a spec (or even worse, a prompt) is still bad, and I usually regret it, even if the models can do it\n\n互动数据：20832 赞 · 1289 转发 · 877 回复 · Sun Dec 13 19:52:42 +0000 2026",
+  "images": [],
+  "articleMd": "Thariq (@trq212)\n\nI think the best way to build complex new projects with agents is to: - write a detailed spec, ask the model to interview you - make interactive html mockups that cover the core flows, design, etc (iterate until it feels good) - give the agent that context and break down the work, build it piece by piece - iterate as needed - if you end up diverging too much, throw it out and start again with the new information you've learned one shotting from a spec (or even worse, a prompt) is still bad, and I usually regret it, even if the models can do it\n\n互动数据：20832 赞 · 1289 转发 · 877 回复 · Sun Dec 13 19:52:42 +0000 2026",
+  "articleMdHash": "504aeee4644401f94c208a85",
+  "fetchedBy": "fxtwitter-api",
+  "xMeta": {
+    "handle": "trq212",
+    "author": "Thariq",
+    "createdAt": "Sun Dec 13 19:52:42 +0000 2026",
+    "likes": 20832,
+    "retweets": 1289,
+    "replies": 877,
+    "isReply": false,
+    "isQuote": false,
+    "isArticle": false,
+    "parentAuthor": ""
+  },
+  "url": "https://x.com/trq212/status/2132202069406994826",
+  "hash": "504aeee4644401f94c208a85",
+  "at": "2026-12-16T06:17:02.356Z"
+}

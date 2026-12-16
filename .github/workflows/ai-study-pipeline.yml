@@ -2,23 +2,23 @@ name: AI Study Daily Pipeline
 
 on:
   schedule:
-    # 每天北京时间 08:00 自动运行（UTC 00:00）
     - cron: '0 0 * * *'
   workflow_dispatch:
     inputs:
-      enrich_limit:
-        description: '每轮最多精读条数'
-        required: false
-        default: '8'
-      translate_limit:
-        description: '每轮最多全文翻译条数'
-        required: false
-        default: '16'
-      deploy_cloudflare:
-        description: '是否同步发布到 Cloudflare (study.coulson-finance.com)'
-        required: false
+      verify_only:
+        description: '只验证构建与模拟部署，不调用模型、不推送、不发布'
         type: boolean
         default: true
+      enrich_limit:
+        description: '本轮最多精读条数'
+        default: '8'
+      translate_limit:
+        description: '本轮最多全文翻译条数'
+        default: '16'
+      deploy_cloudflare:
+        description: '验证通过后发布到 Cloudflare'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -30,65 +30,83 @@ concurrency:
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-
+    timeout-minutes: 35
+    env:
+      AI_STUDY_FORCE_DIST: '1'
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 24
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: 'npm'
-          cache-dependency-path: scripts/package-lock.json
+          cache: npm
+          cache-dependency-path: |
+            scripts/package-lock.json
+            cloudflare/package-lock.json
 
-      - name: Install script dependencies
-        run: npm ci --prefix scripts
-
-      - name: Verify GEMINI_API_KEY secret
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Install dependencies
         run: |
-          if [ -z "${GEMINI_API_KEY:-}" ]; then
-            echo "::error::请在 GitHub 仓库 Settings -> Secrets and variables -> Actions 中添加 GEMINI_API_KEY"
-            exit 1
-          fi
-
-      - name: Run fetch, parallel enrich & translate, build, and test
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: 'gemini-3.8-flash'
-          GEMINI_THINKING_LEVEL: 'low'
-          AI_STUDY_FORCE_DIST: '1'
-        run: |
-          node scripts/run-pipeline.mjs \
-            --skip-gdrive \
-            --skip-deploy \
-            --enrich-limit "${{ inputs.enrich_limit || '8' }}" \
-            --translate-limit "${{ inputs.translate_limit || '16' }}"
-
-      - name: Deploy to Cloudflare (when token is configured)
-        if: github.event_name != 'workflow_dispatch' || inputs.deploy_cloudflare == true
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
-            echo "::notice::未配置 CLOUDFLARE_API_TOKEN secret，本次跳过 Cloudflare 自动部署（仓库内容仍会正常提交）"
-            exit 0
-          fi
+          npm ci --prefix scripts
           npm ci --prefix cloudflare
-          npm --prefix cloudflare test
-          npx --prefix cloudflare cf deploy
 
-      - name: Commit and push updated briefs, docs, and HTML
+      - name: Test editorial decisions
+        run: node scripts/selection.test.mjs
+
+      - name: Restore editorial decisions
+        if: ${{ !inputs.verify_only }}
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/decisions-v1/
+          key: decisions-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: decisions-v1-
+
+      - name: Collect and translate
+        if: ${{ !inputs.verify_only }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ENRICH_LIMIT: ${{ inputs.enrich_limit || '8' }}
+          TRANSLATE_LIMIT: ${{ inputs.translate_limit || '16' }}
+        run: |
+          test -n "$GEMINI_API_KEY" || { echo "::error::缺少 GEMINI_API_KEY"; exit 1; }
+          node scripts/run-pipeline.mjs --skip-gdrive --skip-deploy \
+            --enrich-limit "$ENRICH_LIMIT" --translate-limit "$TRANSLATE_LIMIT"
+
+      - name: Persist decisions even if a later stage failed
+        if: ${{ !cancelled() && !inputs.verify_only && hashFiles('cache/decisions-v1/**') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: cache/decisions-v1/
+          key: decisions-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Rebuild from repository
+        if: inputs.verify_only
+        run: |
+          node 生成.cjs
+          node scripts/reading.test.mjs
+
+      - name: Test Worker and validate deployment
+        working-directory: cloudflare
+        run: |
+          npm test
+          npm run deploy -- --dry-run
+
+      - name: Save published content
+        if: ${{ !inputs.verify_only && github.ref == 'refs/heads/main' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add 简报/ 知识库/ 开始学习.html cache/full-zh/ cache/read-v3/
-          if git diff --cached --quiet; then
-            echo "No content changes to commit."
-            exit 0
+          git add 简报/ 知识库/ 开始学习.html
+          node scripts/stage-published.mjs
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(pipeline): daily AI study update [skip ci]"
+            git push
           fi
-          git commit -m "chore(pipeline): daily AI study update [skip ci]"
-          git push
+
+      - name: Deploy verified main branch
+        if: ${{ !inputs.verify_only && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.deploy_cloudflare) }}
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::缺少 CLOUDFLARE_API_TOKEN，未发布"; exit 1; }
+          node test/check-bindings.mjs
+          npm run deploy

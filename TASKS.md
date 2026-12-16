@@ -17,3 +17,4 @@
 | T-003 | 在 ChatGPT / Codex Cloud 中连接该 GitHub 仓库 | User | - | ChatGPT GitHub 连接器 | `TODO` |
 | T-004 | 排查 Gemini 3.8 Flash API 地区限制原因并同步说明给 GPT | Antigravity | `main` | `HANDOFF.md`, `TASKS.md` | `DONE` |
 | T-005 | 全量迁入 `AI-Lab`、修复图片页内放大灯箱并落地 65K/`url_context`/GitHub Actions + 发布 Cloudflare | Antigravity | `main` | 全仓库（含 `阅读器.tpl`, `scripts/`, `.github/workflows/`, `cloudflare/`） | `DONE` |
+| T-006 | 公开阅读页、进度同步、筛选缓存与部署验证 | Codex | codex/reader-quality | 模板、scripts、cloudflare、工作流 | REVIEW |

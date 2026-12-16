@@ -44,13 +44,14 @@ tmp/
 # AI-Lab runtime, cache & Cloudflare artifacts
 scripts/node_modules/
 cache/*
-!cache/full-zh/
-!cache/read-v3/
-cache/read-v3/*
-!cache/read-v3/*.src.json
+# Published snapshots are selected explicitly by scripts/stage-published.mjs.
+# Raw candidates and cache/decisions-v1/ stay local.
 cloudflare/.wrangler/
 cloudflare/node_modules/
 cloudflare/.cf/
 cloudflare/out/
 cloudflare/.cloudflare/
+cloudflare/.dev.vars
+cloudflare/.dev.vars.*
+cloudflare/src/private-workbench.generated.js
 .gdrive-sync.json

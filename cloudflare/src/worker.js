@@ -1,5 +1,10 @@
+import { PRIVATE_TEMPLATE } from './private-workbench.generated.js';
+
 const STATE_KV_KEY = 'user-state:v2';
 const COOKIE_NAME = 'study_session';
+const SESSION_MAX_AGE_SEC = 2592000; // 30 days
+const LOGIN_FAIL_WINDOW_SEC = 900; // 15 min
+const LOGIN_FAIL_MAX = 10;
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -12,14 +17,46 @@ function json(data, status = 200, extraHeaders = {}) {
   });
 }
 
+function notFound() {
+  return new Response('Not Found', {
+    status: 404,
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
 function timingSafeEqualStr(a, b) {
   const enc = new TextEncoder();
   const ba = enc.encode(String(a || ''));
   const bb = enc.encode(String(b || ''));
-  if (ba.length !== bb.length) return false;
-  let diff = 0;
-  for (let i = 0; i < ba.length; i++) diff |= ba[i] ^ bb[i];
+  const maxLen = Math.max(ba.length, bb.length);
+  let diff = ba.length ^ bb.length;
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (ba[i] || 0) ^ (bb[i] || 0);
+  }
   return diff === 0;
+}
+
+function normalizeLoginPath(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const p = s.startsWith('/') ? s : '/' + s;
+  if (p === '/' || p.length < 6) return '';
+  return p;
+}
+
+async function getSigningSecret(env) {
+  const user = String(env?.ADMIN_USERNAME || '');
+  const pass = String(env?.ADMIN_PASSWORD || '');
+  const path = normalizeLoginPath(env?.ADMIN_LOGIN_PATH);
+  if (!user || !pass || !path) return '';
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(`${user}\0${pass}\0${path}`)
+  );
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 async function signSession(secret, payload) {
@@ -51,7 +88,7 @@ function getCookie(request, name) {
 }
 
 async function isAuthorized(request, env) {
-  const secret = env.STUDY_PASSCODE;
+  const secret = await getSigningSecret(env);
   if (!secret) return false;
   const token = getCookie(request, COOKIE_NAME);
   if (!token || !token.includes('.')) return false;
@@ -59,28 +96,134 @@ async function isAuthorized(request, env) {
   if (!payload || !/^\d+$/.test(payload)) return false;
   const issuedSec = Number(payload);
   const nowSec = Math.floor(Date.now() / 1000);
-  if (nowSec - issuedSec > 2592000 || issuedSec - nowSec > 300) return false;
+  if (nowSec - issuedSec > SESSION_MAX_AGE_SEC || issuedSec - nowSec > 300) return false;
   const expected = await signSession(secret, payload);
   return timingSafeEqualStr(token, expected);
 }
 
-export function mergeStates(existing, incoming) {
-  const base = existing && typeof existing === 'object' ? existing : { updatedAt: 0, news: {}, qa: {} };
-  const next = incoming && typeof incoming === 'object' ? incoming : { updatedAt: 0, news: {}, qa: {} };
-  const baseTs = Number(base.updatedAt) || 0;
-  const nextTs = Number(next.updatedAt) || 0;
-  const out = {
-    updatedAt: Math.max(baseTs, nextTs, Date.now()),
-    examDate: nextTs >= baseTs ? (next.examDate || base.examDate || '') : (base.examDate || next.examDate || ''),
-    news: nextTs >= baseTs
-      ? { ...(base.news || {}), ...(next.news || {}) }
-      : { ...(next.news || {}), ...(base.news || {}) },
-    qa: { ...(base.qa || {}) },
+function buildSessionCookie(value, maxAge, isHttps) {
+  return (
+    `${COOKIE_NAME}=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}` +
+    (isHttps ? '; Secure' : '')
+  );
+}
+
+function escapeHtml(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderLoginPage(loginPath, errMsg = '', status = 200) {
+  const errHtml = errMsg ? `<p class="err" role="alert">${escapeHtml(errMsg)}</p>` : '';
+  const html = `<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex,nofollow">
+<title>工作台验证</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;background:#f3f6fb;color:#162238;font:15px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+.box{width:min(380px,100%);background:#fff;border:1px solid #dfe5f0;border-radius:16px;padding:26px 24px;box-shadow:0 8px 28px #15315b12}
+h1{margin:0 0 18px;font-size:20px}
+label{display:block;font-size:13px;color:#5a6a85;margin:12px 0 6px;font-weight:600}
+input{width:100%;padding:10px 12px;border:1px solid #dfe5f0;border-radius:10px;font:inherit;outline:none}
+input:focus{border-color:#214fc1}
+button{width:100%;margin-top:18px;padding:11px;border:0;border-radius:10px;background:#214fc1;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button:hover{background:#14368a}
+.err{margin:12px 0 0;color:#a82a2a;font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+<form class="box" method="post" action="${escapeHtml(loginPath)}">
+  <h1>管理员登录</h1>
+  <label for="u">用户名</label>
+  <input id="u" name="username" type="text" autocomplete="username" required autofocus>
+  <label for="p">密码</label>
+  <input id="p" name="password" type="password" autocomplete="current-password" required>
+  <button type="submit">登录</button>
+  ${errHtml}
+</form>
+</body>
+</html>`;
+  return new Response(html, {
+    status,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex, nofollow',
+    },
+  });
+}
+
+function stitchPrivateHtml(publicHtml) {
+  const news = publicHtml.match(/const NEWS = (.*);\r?\nconst BUILD_STAMP = /);
+  if (!news || !news[1].startsWith('[') || !news[1].endsWith(']')) return null;
+  return PRIVATE_TEMPLATE.replace('/*NEWS*/', () => news[1]);
+}
+
+async function parseCredentials(request) {
+  const ct = (request.headers.get('Content-Type') || '').toLowerCase();
+  if (ct.includes('application/json')) {
+    const body = await request.json().catch(() => ({}));
+    return {
+      isJson: true,
+      username: String(body?.username || ''),
+      password: String(body?.password || ''),
+    };
+  }
+  const form = await request.formData().catch(() => null);
+  return {
+    isJson: false,
+    username: String(form?.get('username') || ''),
+    password: String(form?.get('password') || ''),
   };
-  for (const [id, rec] of Object.entries(next.qa || {})) {
-    const prev = out.qa[id];
-    if (!prev || (rec.last || '') > (prev.last || '') || ((rec.last || '') === (prev.last || '') && (rec.count || 0) >= (prev.count || 0))) {
-      out.qa[id] = rec;
+}
+
+export function mergeStates(a, b) {
+  // A clock without a value is a reset. Keep it across exports and offline merges.
+  const time = (v) => Number.isSafeInteger(v) && v >= 0 && v < 8640000000000000 ? v : 0;
+  const out = {
+    updatedAt: Math.max(time(a?.updatedAt), time(b?.updatedAt)),
+    examDate: '',
+    changedAt: { examDate: 0, news: {}, qa: {} },
+    news: {},
+    qa: {},
+  };
+  for (const src of [a, b]) {
+    if (!src || typeof src !== 'object') continue;
+    // Older backups had only one timestamp. Snapshot it once per existing record.
+    const legacy = time(src.updatedAt);
+    const exam = time(src.changedAt?.examDate ?? legacy);
+    if (src.examDate && (exam > out.changedAt.examDate ||
+        (exam === out.changedAt.examDate && src.examDate > out.examDate))) {
+      out.examDate = src.examDate;
+      out.changedAt.examDate = exam;
+      out.updatedAt = Math.max(out.updatedAt, exam);
+    }
+    for (const group of ['news', 'qa']) {
+      const values = src[group] || {};
+      const stamps = src.changedAt?.[group] || {};
+      const clock = out.changedAt[group];
+      const ids = new Set([...Object.keys(values), ...Object.keys(stamps)]);
+      for (const id of ids) {
+        if (id === '__proto__') continue;
+        const at = time(stamps[id] ?? legacy);
+        const value = Object.hasOwn(values, id) ? values[id] : null;
+        // For simultaneous edits choose deterministically, preferring a reset.
+        if (Object.hasOwn(clock, id) && (at < clock[id] ||
+            (at === clock[id] && value != null && (!Object.hasOwn(out[group], id) || JSON.stringify(value) <= JSON.stringify(out[group][id]))))) continue;
+        clock[id] = at;
+        out.updatedAt = Math.max(out.updatedAt, at);
+        if (value == null) delete out[group][id];
+        else out[group][id] = value;
+      }
     }
   }
   return out;
@@ -89,42 +232,92 @@ export function mergeStates(existing, incoming) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const isHttps = url.protocol === 'https:';
+    const loginPath = normalizeLoginPath(env?.ADMIN_LOGIN_PATH);
 
     if (url.pathname === '/api/health') {
-      return json({ ok: true, service: 'ai-study' });
+      return json({ ok: true });
     }
 
-    if (url.pathname === '/api/auth' && request.method === 'POST') {
-      if (!env.STUDY_PASSCODE) {
-        return json({ error: 'Passcode not configured' }, 503);
+    if (loginPath && timingSafeEqualStr(url.pathname, loginPath)) {
+      if (request.method === 'GET') {
+        if (await isAuthorized(request, env)) {
+          return Response.redirect(new URL('/', url).toString(), 302);
+        }
+        return renderLoginPage(loginPath);
       }
-      let body;
-      try {
-        body = await request.json();
-      } catch {
-        return json({ error: 'Invalid JSON' }, 400);
+
+      if (request.method === 'POST') {
+        const ip = request.headers.get('CF-Connecting-IP') || 'local';
+        const failKey = `login-fail:${ip}`;
+        const rawFails = env.STUDY_KV ? await env.STUDY_KV.get(failKey) : null;
+        const failCount = Number(rawFails) || 0;
+        const { isJson, username, password } = await parseCredentials(request);
+
+        if (failCount >= LOGIN_FAIL_MAX) {
+          return isJson
+            ? json({ error: 'Too many failed attempts' }, 429)
+            : renderLoginPage(loginPath, '尝试次数过多，请 15 分钟后再试', 429);
+        }
+
+        const userOk = timingSafeEqualStr(username, env?.ADMIN_USERNAME || '');
+        const passOk = timingSafeEqualStr(password, env?.ADMIN_PASSWORD || '');
+        if (!env?.ADMIN_USERNAME || !env?.ADMIN_PASSWORD || !(userOk && passOk)) {
+          if (env.STUDY_KV) {
+            await env.STUDY_KV.put(failKey, String(failCount + 1), {
+              expirationTtl: LOGIN_FAIL_WINDOW_SEC,
+            });
+          }
+          return isJson
+            ? json({ error: 'Invalid credentials' }, 401)
+            : renderLoginPage(loginPath, '用户名或密码错误', 401);
+        }
+
+        if (env.STUDY_KV && typeof env.STUDY_KV.delete === 'function') {
+          await env.STUDY_KV.delete(failKey);
+        } else if (env.STUDY_KV) {
+          await env.STUDY_KV.put(failKey, '0', { expirationTtl: 60 });
+        }
+
+        const secret = await getSigningSecret(env);
+        const payload = String(Math.floor(Date.now() / 1000));
+        const token = await signSession(secret, payload);
+        const cookie = buildSessionCookie(token, SESSION_MAX_AGE_SEC, isHttps);
+
+        if (isJson) {
+          return json({ ok: true }, 200, { 'Set-Cookie': cookie });
+        }
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: '/',
+            'Set-Cookie': cookie,
+            'Cache-Control': 'no-store',
+          },
+        });
       }
-      if (!timingSafeEqualStr(body?.passcode || '', env.STUDY_PASSCODE)) {
-        return json({ error: 'Unauthorized' }, 401);
+
+      return notFound();
+    }
+
+    if (url.pathname === '/api/logout' && request.method === 'POST') {
+      if (!(await isAuthorized(request, env))) {
+        return notFound();
       }
-      const payload = String(Math.floor(Date.now() / 1000));
-      const token = await signSession(env.STUDY_PASSCODE, payload);
       return json(
         { ok: true },
         200,
-        {
-          'Set-Cookie': `${COOKIE_NAME}=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000`,
-        }
+        { 'Set-Cookie': buildSessionCookie('', 0, isHttps) }
       );
     }
 
     if (url.pathname === '/api/state') {
       if (!(await isAuthorized(request, env))) {
-        return json({ error: 'Unauthorized' }, 401);
+        return notFound();
       }
       if (request.method === 'GET') {
         const stored = await env.STUDY_KV.get(STATE_KV_KEY, 'json');
-        return json(stored || { updatedAt: 0, news: {}, qa: {} });
+        return json(mergeStates(null, stored));
       }
       if (request.method === 'PUT') {
         let incoming;
@@ -135,16 +328,48 @@ export default {
         }
         const existing = await env.STUDY_KV.get(STATE_KV_KEY, 'json');
         const merged = mergeStates(existing, incoming);
-        await env.STUDY_KV.put(STATE_KV_KEY, JSON.stringify(merged));
-        return json({ ok: true, updatedAt: merged.updatedAt });
+        if (JSON.stringify(merged) !== JSON.stringify(existing)) {
+          await env.STUDY_KV.put(STATE_KV_KEY, JSON.stringify(merged));
+        }
+        return json({ ok: true, updatedAt: merged.updatedAt, state: merged });
       }
-      return json({ error: 'Method Not Allowed' }, 405);
+      return notFound();
     }
 
     if (url.pathname.startsWith('/api/')) {
-      return json({ error: 'Not Found' }, 404);
+      return notFound();
     }
 
-    return env.ASSETS.fetch(request);
+    if ((url.pathname === '/' || url.pathname === '/index.html') && (request.method === 'GET' || request.method === 'HEAD')) {
+      if (await isAuthorized(request, env)) {
+        const assetRes = await env.ASSETS.fetch(new Request(new URL('/', request.url), { method: 'GET' }));
+        const privateHtml = assetRes.ok && stitchPrivateHtml(await assetRes.text());
+        if (!privateHtml) return json({ error: 'Reader unavailable' }, 503);
+        return new Response(request.method === 'HEAD' ? null : privateHtml, {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'private, no-store',
+            Vary: 'Cookie',
+            'X-Robots-Tag': 'noindex, nofollow',
+          },
+        });
+      }
+
+      const publicRes = await env.ASSETS.fetch(request);
+      const headers = new Headers(publicRes.headers);
+      headers.set('Cache-Control', 'private, no-cache');
+      headers.set('Vary', 'Cookie');
+      return new Response(publicRes.body, {
+        status: publicRes.status,
+        headers,
+      });
+    }
+
+    const assetRes = await env.ASSETS.fetch(request);
+    if (assetRes.status === 404) {
+      return notFound();
+    }
+    return assetRes;
   },
 };

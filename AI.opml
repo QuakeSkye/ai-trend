@@ -21,4 +21,9 @@
   <outline type="rss" text="OpenClaw 版本" title="OpenClaw 版本" xmlUrl="https://github.com/openclaw/openclaw/releases.atom"/>
   <outline type="rss" text="xAI Cookbook 提交" title="xAI Cookbook 提交" xmlUrl="https://github.com/xai-org/xai-cookbook/commits/main.atom"/>
 </outline>
+<outline text="05 免费开源聚合 · 精选提纯">
+  <outline type="rss" text="smol.ai · AINews 每日汇总" title="smol.ai · AINews 每日汇总" xmlUrl="https://news.smol.ai/rss.xml"/>
+  <outline type="rss" text="BestBlogs · AI 精选 (85+)" title="BestBlogs · AI 精选 (85+)" xmlUrl="https://www.bestblogs.dev/zh/feeds/rss?category=ai&amp;minScore=85&amp;timeFilter=1w&amp;featured=y"/>
+  <outline type="rss" text="BestBlogs · 编程精选 (85+)" title="BestBlogs · 编程精选 (85+)" xmlUrl="https://www.bestblogs.dev/zh/feeds/rss?category=programming&amp;minScore=85&amp;timeFilter=1w&amp;featured=y"/>
+</outline>
 </body></opml>

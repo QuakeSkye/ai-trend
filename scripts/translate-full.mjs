@@ -140,7 +140,7 @@ export async function translateArticle(r) {
   const outFile = path.join(fullCacheDir, `${urlHash}-${mdHash}.json`)
   if (fs.existsSync(outFile)) {
     const cached = read(outFile)
-    if (cached?.translatedMd?.trim()) {
+    if (cached?.url === r.url && cached.articleMdHash === mdHash && cached.translatedMd?.trim()) {
       return {status: 'cached', file: outFile, data: cached}
     }
   }
@@ -209,7 +209,8 @@ export async function main() {
       const doc = read(srcFile)
       const mdHash = doc.articleMdHash || key(doc.articleMd || doc.text || '')
       const fullFile = path.join(fullCacheDir, `${urlHash}-${mdHash}.json`)
-      if (fs.existsSync(fullFile) && read(fullFile)?.translatedMd?.trim()) {
+      const match = fs.existsSync(fullFile) ? read(fullFile) : null
+      if (match?.url === r.url && match.articleMdHash === mdHash && match.translatedMd?.trim()) {
         cached++
         continue
       }

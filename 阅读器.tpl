@@ -178,22 +178,11 @@ details.scope summary{cursor:pointer;font-weight:700;color:#2b446c}
 .article-fig .img-fallback{display:none;text-align:center;font-size:13px;color:var(--muted);padding:10px}
 .article-fig.img-err .fig-zoom-btn{display:none}
 .article-fig.img-err .img-fallback{display:block}
-#imgLightbox{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:none;background:transparent;color:#fff;overflow:hidden;z-index:200}
-#imgLightbox[open]{display:flex;flex-direction:column}
-#imgLightbox::backdrop{background:rgba(10,18,32,.88);backdrop-filter:blur(4px)}
-.lb-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;background:rgba(12,22,40,.92);border-bottom:1px solid rgba(255,255,255,.14);flex:none}
-.lb-bar #lbCount{margin-right:auto;font-size:13px;color:#d6e3fa;font-weight:600}
-.lb-bar button,.lb-bar a{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:6px 11px;font-size:13px;line-height:1.2;text-decoration:none;cursor:pointer}
-.lb-bar button:hover:not(:disabled),.lb-bar a:hover{background:rgba(255,255,255,.22)}
-.lb-bar button:disabled{opacity:.38;cursor:not-allowed}
-.lb-stage{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
-.lb-stage img{display:block;max-width:94vw;max-height:calc(100dvh - 140px);width:auto;height:auto;object-fit:contain;border-radius:8px;background:#fff;box-shadow:0 12px 42px rgba(0,0,0,.55);cursor:zoom-in;transform-origin:center center;transition:transform .14s ease}
-.lb-stage img.is-zoomed{max-width:none;max-height:none;cursor:zoom-out}
-.lb-cap{flex:none;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(12,22,40,.92);border-top:1px solid rgba(255,255,255,.12);font-size:13px;line-height:1.55;color:#e7eefc;text-align:center}
-.lb-cap:empty{display:none}
+/*VIEWER_CSS*/
 .full-read-btn{background:#eaf7f1;color:#087453;border:1px solid #bde5d2}
 .full-read-btn:hover{background:#d7f1e5}
 /*NOTE_STYLE*/
+/*PANE_CSS*/
 </style>
 </head>
 <body>
@@ -228,30 +217,19 @@ details.scope summary{cursor:pointer;font-weight:700;color:#2b446c}
   <p class="muted">80% 主攻 Java+AI / RAG / Agent 工程落地 · 20% 推理与训练够用常识 · 一条旧资讯不删，按工程案例与前沿视野双轨分流。</p>
 </main>
 
+<div id="splitHandle" tabindex="0" role="separator" aria-orientation="vertical" aria-label="调整文章列表宽度" aria-controls="app reader" title="拖动调整宽度 · 双击恢复 · 方向键微调"></div>
 <dialog id="reader" aria-labelledby="readerTitle">
   <div class="reader-bar">
     <strong id="readerKind"></strong>
+    <button type="button" id="readerSave" aria-label="收藏" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg><span>收藏</span>
+    </button>
     <button type="button" id="readerTop" class="ghost">↑ 页首</button>
     <button type="button" id="readerClose" title="关闭阅读 (Esc)">关闭 ×</button>
   </div>
   <div id="readerScroll" tabindex="0" role="region" aria-labelledby="readerTitle"></div>
 </dialog>
-<dialog id="imgLightbox" aria-label="图片放大预览">
-  <div class="lb-bar">
-    <span id="lbCount"></span>
-    <button type="button" id="lbPrev" title="上一张 (←)">← 上一张</button>
-    <button type="button" id="lbNext" title="下一张 (→)">下一张 →</button>
-    <button type="button" id="lbZoomOut" title="缩小">−</button>
-    <button type="button" id="lbZoomReset" title="重置为适配大小">100%</button>
-    <button type="button" id="lbZoomIn" title="放大">+</button>
-    <a id="lbOpenRaw" href="#" target="_blank" rel="noopener noreferrer">原图 ↗</a>
-    <button type="button" id="lbClose" title="关闭预览 (Esc)">关闭 ×</button>
-  </div>
-  <div class="lb-stage" id="lbStage">
-    <img id="lbImg" alt="" referrerpolicy="no-referrer">
-  </div>
-  <div class="lb-cap" id="lbCaption"></div>
-</dialog>
+<!--VIEWER_HTML-->
 <div id="toast" hidden role="status"></div>
 
 <script>
@@ -500,7 +478,7 @@ async function pushCloudState() {
     if (JSON.stringify(merged) !== JSON.stringify(state)) {
       state = merged;
       saveState(false);
-      render();
+      refreshAfterSave();
     }
     setSyncBadge('☁️ 云端已同步', 'ok');
   } catch {
@@ -781,165 +759,7 @@ function renderTodayView(app) {
   modeBtns.append(
     make('button', '🎯 今日任务', queueMode === 'today' ? 'primary' : 'ghost', () => {
       queueMode = 'today';
-      const imgLightbox = q('#imgLightbox');
-const lbStage = q('#lbStage');
-const lbImg = q('#lbImg');
-const lbCaption = q('#lbCaption');
-const lbCount = q('#lbCount');
-const lbPrev = q('#lbPrev');
-const lbNext = q('#lbNext');
-const lbZoomOut = q('#lbZoomOut');
-const lbZoomReset = q('#lbZoomReset');
-const lbZoomIn = q('#lbZoomIn');
-const lbOpenRaw = q('#lbOpenRaw');
-let lbItems = [];
-let lbIndex = 0;
-let lbScale = 1;
-let lbTrigger = null;
-
-function applyLightboxZoom(nextScale) {
-  lbScale = Math.min(4, Math.max(0.5, Math.round(nextScale * 100) / 100));
-  if (lbScale === 1) {
-    lbImg.classList.remove('is-zoomed');
-    lbImg.style.width = '';
-    lbImg.style.transform = '';
-  } else {
-    lbImg.classList.add('is-zoomed');
-    const natW = lbImg.naturalWidth || 0;
-    if (natW > 0) {
-      lbImg.style.width = Math.round(natW * lbScale * 0.85) + 'px';
-      lbImg.style.transform = '';
-    } else {
-      lbImg.style.width = '';
-      lbImg.style.transform = `scale(${lbScale})`;
-    }
-  }
-  lbZoomReset.textContent = Math.round(lbScale * 100) + '%';
-  lbZoomOut.disabled = lbScale <= 0.5;
-  lbZoomIn.disabled = lbScale >= 4;
-}
-
-function renderLightboxSlide() {
-  const item = lbItems[lbIndex];
-  if (!item) return;
-  lbImg.src = item.src;
-  lbImg.alt = item.alt || item.caption || '原文配图';
-  lbCaption.textContent = item.caption || '';
-  lbOpenRaw.href = item.src;
-  lbCount.textContent = lbItems.length > 1 ? `第 ${lbIndex + 1} / ${lbItems.length} 张` : '图片预览';
-  lbPrev.hidden = lbItems.length <= 1;
-  lbNext.hidden = lbItems.length <= 1;
-  lbPrev.disabled = lbIndex <= 0;
-  lbNext.disabled = lbIndex >= lbItems.length - 1;
-  applyLightboxZoom(1);
-  lbStage.scrollTop = 0;
-  lbStage.scrollLeft = 0;
-}
-
-function openLightbox(items, index = 0, triggerEl = null) {
-  if (!items || !items.length) return;
-  lbItems = items;
-  lbIndex = Math.max(0, Math.min(items.length - 1, index));
-  lbTrigger = triggerEl;
-  renderLightboxSlide();
-  if (!imgLightbox.open) imgLightbox.showModal();
-  q('#lbClose').focus({ preventScroll: true });
-}
-
-function closeLightbox() {
-  if (!imgLightbox.open) return;
-  imgLightbox.close();
-  lbImg.removeAttribute('src');
-  if (lbTrigger && typeof lbTrigger.focus === 'function' && lbTrigger.isConnected) {
-    lbTrigger.focus({ preventScroll: true });
-  }
-  lbTrigger = null;
-}
-
-lbPrev.onclick = () => {
-  if (lbIndex > 0) {
-    lbIndex--;
-    renderLightboxSlide();
-  }
-};
-lbNext.onclick = () => {
-  if (lbIndex < lbItems.length - 1) {
-    lbIndex++;
-    renderLightboxSlide();
-  }
-};
-lbZoomOut.onclick = () => applyLightboxZoom(lbScale - 0.25);
-lbZoomIn.onclick = () => applyLightboxZoom(lbScale + 0.25);
-lbZoomReset.onclick = () => applyLightboxZoom(1);
-q('#lbClose').onclick = () => closeLightbox();
-
-lbImg.addEventListener('click', (e) => {
-  e.stopPropagation();
-  applyLightboxZoom(lbScale === 1 ? 2 : 1);
-});
-
-lbStage.addEventListener('click', (e) => {
-  if (e.target === lbStage) closeLightbox();
-});
-
-lbStage.addEventListener('wheel', (e) => {
-  if (!imgLightbox.open) return;
-  if (e.ctrlKey || lbScale !== 1) {
-    e.preventDefault();
-    applyLightboxZoom(lbScale + (e.deltaY < 0 ? 0.2 : -0.2));
-  }
-}, { passive: false });
-
-imgLightbox.addEventListener('cancel', (e) => {
-  e.preventDefault();
-  closeLightbox();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (!imgLightbox.open) return;
-  if (e.key === 'Escape') {
-    e.preventDefault();
-    closeLightbox();
-  } else if (e.key === 'ArrowLeft' && lbIndex > 0) {
-    e.preventDefault();
-    lbIndex--;
-    renderLightboxSlide();
-  } else if (e.key === 'ArrowRight' && lbIndex < lbItems.length - 1) {
-    e.preventDefault();
-    lbIndex++;
-    renderLightboxSlide();
-  } else if (e.key === '+' || e.key === '=') {
-    e.preventDefault();
-    applyLightboxZoom(lbScale + 0.25);
-  } else if (e.key === '-') {
-    e.preventDefault();
-    applyLightboxZoom(lbScale - 0.25);
-  } else if (e.key === '0') {
-    e.preventDefault();
-    applyLightboxZoom(1);
-  }
-});
-
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest?.('.article-fig:not(.img-err) .fig-zoom-btn');
-  if (!btn) return;
-  e.preventDefault();
-  const container = btn.closest('#readerScroll') || btn.closest('.readmore') || document;
-  const btns = [...container.querySelectorAll('.article-fig:not(.img-err) .fig-zoom-btn')];
-  const items = btns.map((b) => {
-    const img = b.querySelector('img');
-    const figCap = b.closest('figure')?.querySelector('figcaption')?.textContent || '';
-    return {
-      src: b.dataset.zoomSrc || img?.currentSrc || img?.src || '',
-      alt: img?.alt || '',
-      caption: b.dataset.zoomCaption || figCap || '',
-    };
-  }).filter((x) => x.src);
-  const idx = Math.max(0, btns.indexOf(btn));
-  openLightbox(items, idx, btn);
-});
-
-activeQueue = buildTodayQueue();
+      activeQueue = buildTodayQueue();
       queueIndex = 0;
       render();
     }),
@@ -973,165 +793,7 @@ activeQueue = buildTodayQueue();
   app.append(dash);
 
   if (!activeQueue.length && queueMode === 'today') {
-    const imgLightbox = q('#imgLightbox');
-const lbStage = q('#lbStage');
-const lbImg = q('#lbImg');
-const lbCaption = q('#lbCaption');
-const lbCount = q('#lbCount');
-const lbPrev = q('#lbPrev');
-const lbNext = q('#lbNext');
-const lbZoomOut = q('#lbZoomOut');
-const lbZoomReset = q('#lbZoomReset');
-const lbZoomIn = q('#lbZoomIn');
-const lbOpenRaw = q('#lbOpenRaw');
-let lbItems = [];
-let lbIndex = 0;
-let lbScale = 1;
-let lbTrigger = null;
-
-function applyLightboxZoom(nextScale) {
-  lbScale = Math.min(4, Math.max(0.5, Math.round(nextScale * 100) / 100));
-  if (lbScale === 1) {
-    lbImg.classList.remove('is-zoomed');
-    lbImg.style.width = '';
-    lbImg.style.transform = '';
-  } else {
-    lbImg.classList.add('is-zoomed');
-    const natW = lbImg.naturalWidth || 0;
-    if (natW > 0) {
-      lbImg.style.width = Math.round(natW * lbScale * 0.85) + 'px';
-      lbImg.style.transform = '';
-    } else {
-      lbImg.style.width = '';
-      lbImg.style.transform = `scale(${lbScale})`;
-    }
-  }
-  lbZoomReset.textContent = Math.round(lbScale * 100) + '%';
-  lbZoomOut.disabled = lbScale <= 0.5;
-  lbZoomIn.disabled = lbScale >= 4;
-}
-
-function renderLightboxSlide() {
-  const item = lbItems[lbIndex];
-  if (!item) return;
-  lbImg.src = item.src;
-  lbImg.alt = item.alt || item.caption || '原文配图';
-  lbCaption.textContent = item.caption || '';
-  lbOpenRaw.href = item.src;
-  lbCount.textContent = lbItems.length > 1 ? `第 ${lbIndex + 1} / ${lbItems.length} 张` : '图片预览';
-  lbPrev.hidden = lbItems.length <= 1;
-  lbNext.hidden = lbItems.length <= 1;
-  lbPrev.disabled = lbIndex <= 0;
-  lbNext.disabled = lbIndex >= lbItems.length - 1;
-  applyLightboxZoom(1);
-  lbStage.scrollTop = 0;
-  lbStage.scrollLeft = 0;
-}
-
-function openLightbox(items, index = 0, triggerEl = null) {
-  if (!items || !items.length) return;
-  lbItems = items;
-  lbIndex = Math.max(0, Math.min(items.length - 1, index));
-  lbTrigger = triggerEl;
-  renderLightboxSlide();
-  if (!imgLightbox.open) imgLightbox.showModal();
-  q('#lbClose').focus({ preventScroll: true });
-}
-
-function closeLightbox() {
-  if (!imgLightbox.open) return;
-  imgLightbox.close();
-  lbImg.removeAttribute('src');
-  if (lbTrigger && typeof lbTrigger.focus === 'function' && lbTrigger.isConnected) {
-    lbTrigger.focus({ preventScroll: true });
-  }
-  lbTrigger = null;
-}
-
-lbPrev.onclick = () => {
-  if (lbIndex > 0) {
-    lbIndex--;
-    renderLightboxSlide();
-  }
-};
-lbNext.onclick = () => {
-  if (lbIndex < lbItems.length - 1) {
-    lbIndex++;
-    renderLightboxSlide();
-  }
-};
-lbZoomOut.onclick = () => applyLightboxZoom(lbScale - 0.25);
-lbZoomIn.onclick = () => applyLightboxZoom(lbScale + 0.25);
-lbZoomReset.onclick = () => applyLightboxZoom(1);
-q('#lbClose').onclick = () => closeLightbox();
-
-lbImg.addEventListener('click', (e) => {
-  e.stopPropagation();
-  applyLightboxZoom(lbScale === 1 ? 2 : 1);
-});
-
-lbStage.addEventListener('click', (e) => {
-  if (e.target === lbStage) closeLightbox();
-});
-
-lbStage.addEventListener('wheel', (e) => {
-  if (!imgLightbox.open) return;
-  if (e.ctrlKey || lbScale !== 1) {
-    e.preventDefault();
-    applyLightboxZoom(lbScale + (e.deltaY < 0 ? 0.2 : -0.2));
-  }
-}, { passive: false });
-
-imgLightbox.addEventListener('cancel', (e) => {
-  e.preventDefault();
-  closeLightbox();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (!imgLightbox.open) return;
-  if (e.key === 'Escape') {
-    e.preventDefault();
-    closeLightbox();
-  } else if (e.key === 'ArrowLeft' && lbIndex > 0) {
-    e.preventDefault();
-    lbIndex--;
-    renderLightboxSlide();
-  } else if (e.key === 'ArrowRight' && lbIndex < lbItems.length - 1) {
-    e.preventDefault();
-    lbIndex++;
-    renderLightboxSlide();
-  } else if (e.key === '+' || e.key === '=') {
-    e.preventDefault();
-    applyLightboxZoom(lbScale + 0.25);
-  } else if (e.key === '-') {
-    e.preventDefault();
-    applyLightboxZoom(lbScale - 0.25);
-  } else if (e.key === '0') {
-    e.preventDefault();
-    applyLightboxZoom(1);
-  }
-});
-
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest?.('.article-fig:not(.img-err) .fig-zoom-btn');
-  if (!btn) return;
-  e.preventDefault();
-  const container = btn.closest('#readerScroll') || btn.closest('.readmore') || document;
-  const btns = [...container.querySelectorAll('.article-fig:not(.img-err) .fig-zoom-btn')];
-  const items = btns.map((b) => {
-    const img = b.querySelector('img');
-    const figCap = b.closest('figure')?.querySelector('figcaption')?.textContent || '';
-    return {
-      src: b.dataset.zoomSrc || img?.currentSrc || img?.src || '',
-      alt: img?.alt || '',
-      caption: b.dataset.zoomCaption || figCap || '',
-    };
-  }).filter((x) => x.src);
-  const idx = Math.max(0, btns.indexOf(btn));
-  openLightbox(items, idx, btn);
-});
-
-activeQueue = buildTodayQueue();
+    activeQueue = buildTodayQueue();
   }
 
   if (queueIndex >= activeQueue.length) {
@@ -1309,7 +971,7 @@ function changeNewsState(id, nextState, undo = false) {
   else state.news[id] = nextState;
   markChange('news', id);
   saveState(true);
-  render();
+  refreshAfterSave();
   if (!undo) {
     const msgs = ['已移回收件箱', '已保留到收藏', '已移到回收站'];
     showToast(msgs[nextState], () => changeNewsState(id, old, true));
@@ -1512,9 +1174,10 @@ function renderNewsListOnly(lane, today) {
 
 const reader = q('#reader');
 const readerScroll = q('#readerScroll');
-const wideReader = matchMedia('(min-width:1100px)');
+const wideReader = matchMedia('(min-width:960px)');
 let readingFrom = null;
 let lockedY = 0;
+/*PANE_JS*/
 
 function readingButton(r, label, kind, tab = 'digest') {
   const btn = make('button', label, 'open-reading', () => openReader(btn, r, kind, tab));
@@ -1526,6 +1189,7 @@ function readingButton(r, label, kind, tab = 'digest') {
 
 function showReader() {
   if (wideReader.matches) {
+    sizePanels();
     const before = readingFrom.getBoundingClientRect().top;
     document.body.classList.add('split-reading');
     reader.show();
@@ -1549,7 +1213,7 @@ function hideReader() {
   } else {
     // The list may have scrolled independently since the article was opened.
     const trigger = readingFrom.getBoundingClientRect();
-    const center = document.elementFromPoint(innerWidth / 4, innerHeight / 2);
+    const center = document.elementFromPoint(q('main').clientWidth / 2, innerHeight / 2);
     const anchor = trigger.bottom > mainNav.offsetHeight && trigger.top < innerHeight
       ? readingFrom : center?.closest('.card') || q('main');
     const before = anchor.getBoundingClientRect().top;
@@ -1561,15 +1225,18 @@ function hideReader() {
 }
 
 function closeReader(restoreFocus = true) {
-  if (!reader.open) return;
+  if (!reader.open || refreshingList) return;
+  paneArticle=null;
   hideReader();
   readingFrom.setAttribute('aria-expanded', 'false');
-  if (restoreFocus) readingFrom.focus({ preventScroll: true });
+  if (restoreFocus) (readingFrom.isConnected?readingFrom:q('#routes .active'))?.focus({ preventScroll: true });
   readingFrom = null;
   readerScroll.replaceChildren();
 }
 
 function openReader(btn, r, kind, initialTab = 'digest') {
+  paneArticle=r;
+  reflectReaderSave();
   const hasFull = Boolean(r.fullHtml?.trim() || r.zhFull?.trim());
   const activeTab = hasFull && (initialTab === true || initialTab === 'full') ? 'full' : 'digest';
   readingFrom?.setAttribute('aria-expanded', 'false');
@@ -1592,7 +1259,7 @@ function openReader(btn, r, kind, initialTab = 'digest') {
     const tabs = make('div', '', 'reader-tabs');
     for (const [tab, label] of [['digest', '精读'], ['full', '全文']]) {
       const selected = tab === activeTab;
-      const control = make('button', label, selected ? 'active' : '', () => openReader(btn, r, kind, tab));
+      const control = make('button', label, selected ? 'active' : '', () => openReader(readingFrom || btn, r, kind, tab));
       control.type = 'button';
       control.setAttribute('aria-pressed', String(selected));
       tabs.append(control);
@@ -1750,7 +1417,7 @@ window.addEventListener('storage', (e) => {
       const incoming = JSON.parse(e.newValue);
       state = mergeStates(incoming, state);
       if (JSON.stringify(state) !== JSON.stringify(incoming)) saveState(false);
-      render();
+      refreshAfterSave();
     } catch {}
   }
 });
@@ -1786,163 +1453,7 @@ function handleHash() {
   }
 }
 
-const imgLightbox = q('#imgLightbox');
-const lbStage = q('#lbStage');
-const lbImg = q('#lbImg');
-const lbCaption = q('#lbCaption');
-const lbCount = q('#lbCount');
-const lbPrev = q('#lbPrev');
-const lbNext = q('#lbNext');
-const lbZoomOut = q('#lbZoomOut');
-const lbZoomReset = q('#lbZoomReset');
-const lbZoomIn = q('#lbZoomIn');
-const lbOpenRaw = q('#lbOpenRaw');
-let lbItems = [];
-let lbIndex = 0;
-let lbScale = 1;
-let lbTrigger = null;
-
-function applyLightboxZoom(nextScale) {
-  lbScale = Math.min(4, Math.max(0.5, Math.round(nextScale * 100) / 100));
-  if (lbScale === 1) {
-    lbImg.classList.remove('is-zoomed');
-    lbImg.style.width = '';
-    lbImg.style.transform = '';
-  } else {
-    lbImg.classList.add('is-zoomed');
-    const natW = lbImg.naturalWidth || 0;
-    if (natW > 0) {
-      lbImg.style.width = Math.round(natW * lbScale * 0.85) + 'px';
-      lbImg.style.transform = '';
-    } else {
-      lbImg.style.width = '';
-      lbImg.style.transform = `scale(${lbScale})`;
-    }
-  }
-  lbZoomReset.textContent = Math.round(lbScale * 100) + '%';
-  lbZoomOut.disabled = lbScale <= 0.5;
-  lbZoomIn.disabled = lbScale >= 4;
-}
-
-function renderLightboxSlide() {
-  const item = lbItems[lbIndex];
-  if (!item) return;
-  lbImg.src = item.src;
-  lbImg.alt = item.alt || item.caption || '原文配图';
-  lbCaption.textContent = item.caption || '';
-  lbOpenRaw.href = item.src;
-  lbCount.textContent = lbItems.length > 1 ? `第 ${lbIndex + 1} / ${lbItems.length} 张` : '图片预览';
-  lbPrev.hidden = lbItems.length <= 1;
-  lbNext.hidden = lbItems.length <= 1;
-  lbPrev.disabled = lbIndex <= 0;
-  lbNext.disabled = lbIndex >= lbItems.length - 1;
-  applyLightboxZoom(1);
-  lbStage.scrollTop = 0;
-  lbStage.scrollLeft = 0;
-}
-
-function openLightbox(items, index = 0, triggerEl = null) {
-  if (!items || !items.length) return;
-  lbItems = items;
-  lbIndex = Math.max(0, Math.min(items.length - 1, index));
-  lbTrigger = triggerEl;
-  renderLightboxSlide();
-  if (!imgLightbox.open) imgLightbox.showModal();
-  q('#lbClose').focus({ preventScroll: true });
-}
-
-function closeLightbox() {
-  if (!imgLightbox.open) return;
-  imgLightbox.close();
-  lbImg.removeAttribute('src');
-  if (lbTrigger && typeof lbTrigger.focus === 'function' && lbTrigger.isConnected) {
-    lbTrigger.focus({ preventScroll: true });
-  }
-  lbTrigger = null;
-}
-
-lbPrev.onclick = () => {
-  if (lbIndex > 0) {
-    lbIndex--;
-    renderLightboxSlide();
-  }
-};
-lbNext.onclick = () => {
-  if (lbIndex < lbItems.length - 1) {
-    lbIndex++;
-    renderLightboxSlide();
-  }
-};
-lbZoomOut.onclick = () => applyLightboxZoom(lbScale - 0.25);
-lbZoomIn.onclick = () => applyLightboxZoom(lbScale + 0.25);
-lbZoomReset.onclick = () => applyLightboxZoom(1);
-q('#lbClose').onclick = () => closeLightbox();
-
-lbImg.addEventListener('click', (e) => {
-  e.stopPropagation();
-  applyLightboxZoom(lbScale === 1 ? 2 : 1);
-});
-
-lbStage.addEventListener('click', (e) => {
-  if (e.target === lbStage) closeLightbox();
-});
-
-lbStage.addEventListener('wheel', (e) => {
-  if (!imgLightbox.open) return;
-  if (e.ctrlKey || lbScale !== 1) {
-    e.preventDefault();
-    applyLightboxZoom(lbScale + (e.deltaY < 0 ? 0.2 : -0.2));
-  }
-}, { passive: false });
-
-imgLightbox.addEventListener('cancel', (e) => {
-  e.preventDefault();
-  closeLightbox();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (!imgLightbox.open) return;
-  if (e.key === 'Escape') {
-    e.preventDefault();
-    closeLightbox();
-  } else if (e.key === 'ArrowLeft' && lbIndex > 0) {
-    e.preventDefault();
-    lbIndex--;
-    renderLightboxSlide();
-  } else if (e.key === 'ArrowRight' && lbIndex < lbItems.length - 1) {
-    e.preventDefault();
-    lbIndex++;
-    renderLightboxSlide();
-  } else if (e.key === '+' || e.key === '=') {
-    e.preventDefault();
-    applyLightboxZoom(lbScale + 0.25);
-  } else if (e.key === '-') {
-    e.preventDefault();
-    applyLightboxZoom(lbScale - 0.25);
-  } else if (e.key === '0') {
-    e.preventDefault();
-    applyLightboxZoom(1);
-  }
-});
-
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest?.('.article-fig:not(.img-err) .fig-zoom-btn');
-  if (!btn) return;
-  e.preventDefault();
-  const container = btn.closest('#readerScroll') || btn.closest('.readmore') || document;
-  const btns = [...container.querySelectorAll('.article-fig:not(.img-err) .fig-zoom-btn')];
-  const items = btns.map((b) => {
-    const img = b.querySelector('img');
-    const figCap = b.closest('figure')?.querySelector('figcaption')?.textContent || '';
-    return {
-      src: b.dataset.zoomSrc || img?.currentSrc || img?.src || '',
-      alt: img?.alt || '',
-      caption: b.dataset.zoomCaption || figCap || '',
-    };
-  }).filter((x) => x.src);
-  const idx = Math.max(0, btns.indexOf(btn));
-  openLightbox(items, idx, btn);
-});
+/*VIEWER_JS*/
 
 /*NOTE_APP*/
 activeQueue = buildTodayQueue();

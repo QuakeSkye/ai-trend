@@ -28,7 +28,7 @@ CodeRabbit 设计师 Isabella Wang 参与改善代码评审评论。团队想让
 
 在几十个草稿中选出合适的视觉语言，判断角色的动作是否正确，仍然依赖她的设计经验。AI 改变的是每次把想法变成可看样品的成本。不能从一个成功案例推算整支团队可以减少多少人。
 
-## 原文全译（含图）
+## 原文全译
 
 2026 年 12 月 14 日
 
@@ -93,31 +93,5 @@ Isabella 表示，团队在每个 Pull Request 上都会使用 CodeRabbit 自家
 当 Isabella 回顾使用 Codex 之前的日子，前后的差距令人震撼：
 
 > “速度快了太多。所有事情的运转速度都比以前提升了一百倍。这真的就像开启了一个全新的世界。”
-
-## OpenAI <3 初创企业
-
-## 获取 OpenAI 企业动态更新
-
-产品更新、实用指南、近期活动等精彩内容。
-
-## 继续阅读
-
-
-![CodeRabbit — Indigo texture art card](https://images.ctfassets.net/kftzwdyauwt9/1YFM9mFKP6ZzABichElFUi/9a6569f02f982f80d80941019f522a99/coderabbit-art-card-1080x1080.png?w=3840&q=90&fm=webp)
-
-
-初创企业 2026 年 11 月 9 日
-
-
-![Braintrust customer story art card 1x1](https://images.ctfassets.net/kftzwdyauwt9/7hFHaiuRbzcpJRR9SP9ojI/7ea7e178330cd87d5cd1b00891151ed5/oai_braintrust_1x1.png?w=3840&q=90&fm=webp)
-
-
-2026 年 5 月 29 日
-
-
-![Gondola — art card and hero](https://images.ctfassets.net/kftzwdyauwt9/5B8tYqcVtztQ9PNAvMLPLO/8f2fc1472cb497b2d2b8ff82c0c1eeba/Gondola-Option-A-Art-Card-1080x1080.png?w=3840&q=90&fm=webp)
-
-
-2026 年 11 月 12 日
 
 [返回索引](../索引.md)

@@ -28,7 +28,7 @@ Codex 对照原文整理
 
 团队还让模型改进一份现有的 RISC-V 处理器设计，或从文字规格重新设计。在文中指定的生成预算下，五个被测模型从规格开始时得分更高。这引出了一个问题：旧实现提供了有用背景，还是在某些试验里限制了可选的设计空间？该比较没有证明现实工程都应该推倒重做。
 
-## 原文全译（含图）
+## 原文全译
 
 2026 年 11 月 18 日
 
@@ -77,31 +77,5 @@ AMD 还利用我们模型编写的设计，在其即将推出的下一代旗舰 
 ## 下一步
 
 我们已经证明，我们的模型能够在 RISC-V 评估中探索新的处理器架构，并在 Jalapeño 以及 AMD 下一代旗舰 GPU 和 CPU 等复杂的生产设计之上贡献了全新的实质性改进。为了将模型开发建立在值得信赖的评估工具之上并拓宽可解决的设计挑战，我们正与 Synopsys 合作训练名为 GPT-Synopsys（在新窗口打开）的新模型，使其能够像专家级芯片设计师一样熟练使用 Synopsys 电子设计自动化（EDA）工具。
-
-- 2026
-
-- 软件与工程
-
-## 作者
-
-## 继续阅读
-
-
-![Dynamic Weird Machine Programming — Cover](https://images.ctfassets.net/kftzwdyauwt9/3ol9DEHPTeEYoPy6XiO77x/194989450dfb469928441ea9e4f94278/nginx-exploitability-gpt-6-cyber-cover.png?w=3840&q=90&fm=webp)
-
-
-研究 · 2026 年 12 月 15 日
-
-
-![Reconstructing molecular structures with AI — Cover](https://images.ctfassets.net/kftzwdyauwt9/7AimR0tB4qtVXuyoJvf9Lp/7d93af4bb27e405025f75f1927fb8554/reconstructing-molecular-structures-with-ai-cover.png?w=3840&q=90&fm=webp)
-
-
-研究 · 2026 年 12 月 10 日
-
-
-![The demand for frontier intelligence — Cover](https://images.ctfassets.net/kftzwdyauwt9/6OmckQSE6VeSswlbPSOkbg/755013556a6364910570cbdf1f3ea5fd/the-demand-for-frontier-intelligence-cover.png?w=3840&q=90&fm=webp)
-
-
-研究 · 2026 年 12 月 2 日
 
 [返回索引](../索引.md)

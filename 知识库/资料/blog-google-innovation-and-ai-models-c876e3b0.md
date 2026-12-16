@@ -42,13 +42,6 @@ Gemini Decision 2的定价策略为每100万输入标记0.10美元，同时免�
 
 2026 年 12 月 15 日
 
-- x.com
-
-- Facebook
-
-- LinkedIn
-
-- Mail
 
 Gemini Decision 2 在 Artificial Analysis 决策基准指数（Decision Index）上位列前沿，提升了 13 分，并具备对文本、图像、音频、视频和 PDF 的原生支持能力。它比 Gemini Decision 1 更快，价格同样保持在每 100 万输入 Token 0.10 美元。现已在 Google AI Studio 和 Gemini for business 中推出。
 
@@ -60,13 +53,6 @@ Sarah McCarthy
 
 Google DeepMind 产品经理（Product Manager）
 
-- x.com
-
-- Facebook
-
-- LinkedIn
-
-- Mail
 
 
 ![A blue background with text reading: "Gemini Decision 2"](https://storage.googleapis.com/gweb-uniblog-publish-prod/images/gemini-decision-2__key-artlockup_.width-200.format-webp.webp)
@@ -191,17 +177,5 @@ Gemini Decision 2 的价格为每 100 万输入 Token 0.10 美元，输出 Token
 - 企业团队：通过 Google Cloud 上的 Gemini Decisions API，在 Gemini for business 的公开预览版中试用 Gemini Decision 2。
 
 - 使用第三方框架的开发者：Gemini Decision 2 除了支持 google-genai SDK 之外，还兼容 OpenRouter、LangChain、Vercel、LiteLLM、Pydantic AI、Pipecat、LiveKit 和 OpenCode。
-
-## 在收件箱中获取来自 Google 的最新动态
-
-订阅我们的简报，了解产品更新、活动信息、特别优惠等内容。
-
-完成。还差最后一步。
-
-请检查你的收件箱以确认订阅。
-
-你也可以使用 订阅。
-
-你的信息将根据 Google 的隐私政策进行使用。你可以随时退订。
 
 [返回索引](../索引.md)

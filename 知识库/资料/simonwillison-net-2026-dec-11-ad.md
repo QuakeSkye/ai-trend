@@ -24,7 +24,7 @@ SQLite 存放数据。Datasette 的插件提供一个查询入口，让用户通
 
 一条查询能产生结果，和数据之间的关系本身整理正确，是两种不同的成果。要核对演示中的具体方法，证据应来自视频里的实际查询。
 
-## 原文全译（含图）
+## 原文全译
 
 为 Datasette 添加 GraphQL 支持，并使用 Datasette Agent 构建查询（Advent 第 11 天）。datasette-graphql 插件为 Datasette 增添了一个 GraphQL 端点，让你可以针对 SQLite 中的数据运行 GraphQL 查询。
 

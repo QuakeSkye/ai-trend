@@ -128,7 +128,7 @@ const published = JSON.parse(publicDist.match(/const NEWS = (.*);\r?\nconst BUIL
 assert.deepEqual(published.map(r=>r.id), rows.map(r=>r.id))
 assert(published.every(r=>!r.reading?.by))
 const local = {news:{},changedAt:{}}
-const changeArticle = new Function('state','storageBlocked','saveState','render','showToast',
+const changeArticle = new Function('state','storageBlocked','saveState','refreshAfterSave','showToast',
   publicDist.slice(publicDist.indexOf('function changeNewsState('),publicDist.indexOf('function renderNewsView('))+';return changeNewsState'
 )(local,true,()=>{},()=>{},()=>{})
 changeArticle('a',1)
@@ -138,6 +138,8 @@ assert.equal(local.changedAt.a,first)
 changeArticle('a',0,true)
 assert(!local.news.a && local.changedAt.a > first && local.news.b === 2)
 for(const page of [html,publicDist]) {
+  assert(page.includes('id="readerSave"') && page.includes('id="splitHandle"'))
+  assert.equal(page.split('function openLightbox(').length,2)
   const template = page.replace(/const NEWS = .*;/,'')
   for(const label of ['结构化中文精读','原文配图已按原位自动加载','中文全文翻译','reading?.by']) assert(!template.includes(label),label)
 }
@@ -174,3 +176,4 @@ for (const forbidden of [
 }
 assert(html.includes('translate="no"') && !html.includes('authModal'), '完整工作台应移除口令弹窗并禁止翻译插件误触发')
 console.log('PASS Zero-leak public/private split audit on cloudflare/dist/index.html')
+await import('./content-integrity.test.mjs')

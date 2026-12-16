@@ -1,3 +1,4 @@
+const {sameArticle, cleanArticle, visibleImages} = require('./article-content.cjs')
 const md = require('markdown-it')({html: false, breaks: true}).disable('image')
 const {createHash} = require('node:crypto')
 const fs = require('node:fs')
@@ -113,29 +114,16 @@ exports.loadFullTranslation = (url, doc) => {
   const fullDir = path.join(__dirname, '../cache/full-zh')
   if (!fs.existsSync(fullDir)) return null
 
-  const exactHash = doc?.articleMdHash
-  if (exactHash) {
-    const exactFile = path.join(fullDir, `${hash}-${exactHash}.json`)
-    if (fs.existsSync(exactFile)) {
-      try {
-        const parsed = JSON.parse(fs.readFileSync(exactFile, 'utf8'))
-        if (parsed?.translatedMd?.trim()) return parsed
-      } catch {}
-    }
-  }
-
-  const fallback = fs
-    .readdirSync(fullDir)
-    .filter((n) => n.startsWith(hash + '-') && n.endsWith('.json'))
-    .sort()
-    .reverse()[0]
-  if (fallback) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(path.join(fullDir, fallback), 'utf8'))
-      if (parsed?.translatedMd?.trim()) return parsed
-    } catch {}
-  }
-  return null
+  if (doc?.url !== url || !sameArticle(doc.text, doc.articleMd)) return null
+  const digest = createHash('sha256').update(doc.articleMd).digest('hex').slice(0, 24)
+  if (doc.articleMdHash !== digest) return null
+  const file = path.join(fullDir, hash + '-' + digest + '.json')
+  if (!fs.existsSync(file)) return null
+  const parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
+  if (parsed.url !== url || parsed.articleMdHash !== digest || !parsed.translatedMd?.trim()) return null
+  const translatedMd = cleanArticle(url, parsed.translatedMd)
+  const images = visibleImages(parsed.images ?? doc.images, translatedMd)
+  return {...parsed, translatedMd, images}
 }
 
 exports.layout = (r) => {
@@ -143,7 +131,7 @@ exports.layout = (r) => {
   const file = path.join(__dirname, '../cache/read-v3', hash + '.src.json')
   const doc = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}
   const fullDoc = exports.loadFullTranslation(r.url, doc)
-  const rawImages = fullDoc?.images?.length ? fullDoc.images : doc.url === r.url ? doc.images || [] : []
+  const rawImages = fullDoc ? fullDoc.images : doc.url === r.url && sameArticle(doc.text, doc.articleMd) ? doc.images || [] : []
   const images = rawImages.filter((x) => isSafeImageUrl(x?.url))
 
   const formatted = exports.formatWithImages(r.zh, images, {matchFigureRefs: true})

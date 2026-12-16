@@ -146,8 +146,4 @@ GPT-6.3 Astra 在我们的《前备框架》（Preparedness Framework⁠）评�
 
 你可以在 Codex 设置中直接开启持久模式。
 
-- 2026
-
-## 作者
-
 [返回索引](../索引.md)

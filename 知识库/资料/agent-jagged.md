@@ -28,7 +28,7 @@ OpenAI 报告，在预计需要人类两至四小时的研究工作中，助手�
 
 文中还有把研究人员用量按公开 API 标价折算的数字。这种口径便于跨时期比较资源规模，不能直接看成本人支付的账单或机构净成本。读报告时要把任务范围、时间估计、成功定义和计价方法一起带上。
 
-## 原文全译（含图）
+## 原文全译
 
 2026 年 11 月 18 日
 
@@ -223,26 +223,6 @@ AI 研究依赖多类要素输入，包括数据、AI 工具（如编码智能�
     url         = {https://openai.com/index/research-acceleration-jagged-frontier/}
 }
 ```
-
-## 延伸阅读
-
-
-![Dynamic Weird Machine Programming — Cover](https://images.ctfassets.net/kftzwdyauwt9/3ol9DEHPTeEYoPy6XiO77x/194989450dfb469928441ea9e4f94278/nginx-exploitability-gpt-6-cyber-cover.png?w=3840&q=90&fm=webp)
-
-
-研究 · 2026 年 12 月 15 日
-
-
-![Preserving human understanding in the age of superintelligence — Cover](https://images.ctfassets.net/kftzwdyauwt9/6x41Gq5nEqalSIqfiGZbhc/d1c815596afb4c26a2a2029a04441eb3/preserving-human-understanding-cover.png?w=3840&q=90&fm=webp)
-
-
-公司 · 2026 年 12 月 14 日
-
-
-![Reconstructing molecular structures with AI — Cover](https://images.ctfassets.net/kftzwdyauwt9/7AimR0tB4qtVXuyoJvf9Lp/7d93af4bb27e405025f75f1927fb8554/reconstructing-molecular-structures-with-ai-cover.png?w=3840&q=90&fm=webp)
-
-
-研究 · 2026 年 12 月 10 日
 
 ## 关联面试问题
 

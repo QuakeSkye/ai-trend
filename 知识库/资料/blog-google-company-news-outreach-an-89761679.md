@@ -42,25 +42,11 @@ Google.org为此投入100万美元，联合非洲、亚太、拉美的10家科�
 
 2026 年 12 月 15 日
 
-- x.com
-
-- Facebook
-
-- LinkedIn
-
-- Mail
 
 Helen King
 
 前沿负责任 AI 研究副总裁
 
-- x.com
-
-- Facebook
-
-- LinkedIn
-
-- Mail
 
 
 ![An artistic illustration of a beige world map featuring colorful plant stalks with speech bubbles growing out of different continents.](https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Helping_AI_understand_culture_her.width-200.format-webp.webp)
@@ -141,17 +127,5 @@ AI 的回答完全有可能通过常规的安全检查，但依然无法达到�
 这项工作可以为 AI 基准测试的行业最佳实践和新兴国际标准提供参考，与近期在亚太地区开展的多语言、多模态 AI 安全试点项目形成互补。它立足于 Google 致力于让 AI 在更多语言中发挥实用价值的更广泛工作——从构建语言工具到语言包容性研究。
 
 通过将来自这些地区的研究人员置于核心地位并向所有人开放其成果，我们希望 CultureSEEDS 能够帮助开发者构建出真正理解并尊重其所服务社区的 AI。我们十分期待分享这些团队未来的研究成果。
-
-## 在收件箱中获取来自 Google 的最新动态
-
-订阅我们的简报，获取产品动态更新、活动信息、特别优惠等内容。
-
-完成。还差最后一步。
-
-请检查您的收件箱以确认订阅。
-
-您也可以使用以下方式订阅：。
-
-您的信息将根据 Google 的隐私权政策进行使用。您可以随时退订。
 
 [返回索引](../索引.md)

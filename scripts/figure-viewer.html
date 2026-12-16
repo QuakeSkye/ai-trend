@@ -1,0 +1,14 @@
+<dialog id="imgLightbox" aria-label="图片预览" aria-describedby="lbCaption">
+  <div id="lbStage"><img id="lbImg" alt="" draggable="false" referrerpolicy="no-referrer"><span id="lbStatus" role="status" hidden></span></div>
+  <span id="lbCaption"></span>
+  <button id="lbClose" aria-label="关闭预览" title="关闭预览 (Esc)" autofocus><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  <button id="lbPrev" title="上一张 (←)" aria-label="上一张"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button id="lbNext" title="下一张 (→)" aria-label="下一张"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  <div id="lbTools" role="group" aria-label="图片工具">
+    <span id="lbCount" aria-live="polite"></span>
+    <button id="lbZoomOut" aria-label="缩小" title="缩小 (−)"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="lbZoomReset" aria-label="适合窗口" title="适合窗口 (0)">100%</button>
+    <button id="lbZoomIn" aria-label="放大" title="放大 (+)"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+    <a id="lbOpenRaw" target="_blank" rel="noopener noreferrer" aria-label="查看原图" title="查看原图"><svg viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5M14 3h7v7m0-7L10 14"/></svg></a>
+  </div>
+</dialog>

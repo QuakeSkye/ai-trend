@@ -1,3 +1,4 @@
+import {sameArticle, cleanArticle, visibleImages} from './article-content.cjs'
 import {verifyPost} from './selection.mjs'
 import {parseHTML} from 'linkedom'
 import Defuddle from 'defuddle'
@@ -246,7 +247,7 @@ export function extract(html, url = 'https://example.com/') {
     rows.push(t)
   }
 
-  const text = rows.join('\n')
+  const text = cleanArticle(url, rows.join('\n'))
   if (text.length < 250 || /enable javascript to (run|continue)|sign in to continue reading|this post is for paid subscribers/i.test(text)) {
     throw Error('正文不足或访问受限')
   }
@@ -340,14 +341,17 @@ export function extract(html, url = 'https://example.com/') {
     }
   }
 
-  const articleMd = mdBlocks.join('\n\n') || text
-  return {title, text, images, articleMd, extractor}
+  const articleMd = cleanArticle(url, mdBlocks.join('\n\n') || text)
+  return {title, text, images: visibleImages(images, articleMd), articleMd, extractor}
 }
 
 export async function source(url, refresh = false, preserveLegacyText = false) {
   const file = path.join(cache, key(url) + '.src.json')
   const existing = fs.existsSync(file) ? read(file) : null
-  if (!refresh && existing && existing.articleMd) return existing
+  if (!refresh && existing?.articleMd) {
+    if (existing.url !== url || (existing.articleMdHash && existing.articleMdHash !== key(existing.articleMd)) || !sameArticle(existing.text, existing.articleMd)) throw Error('缓存正文与 Markdown 不一致，请先核对来源')
+    return existing
+  }
   let a
   let fetchedBy = 'local-readability'
   const hn = url.match(/^https:\/\/news\.ycombinator\.com\/item\?id=(\d+)$/)
@@ -485,6 +489,9 @@ export async function source(url, refresh = false, preserveLegacyText = false) {
     }
   }
 
+  if (preserveLegacyText && existing?.text && !sameArticle(existing.text, a.articleMd || a.text)) {
+    throw Error('补图页面与原文不符，保留原始快照')
+  }
   const text = preserveLegacyText && existing?.text ? existing.text : a.text
   const hash = preserveLegacyText && existing?.hash ? existing.hash : key(text)
   const obj = {

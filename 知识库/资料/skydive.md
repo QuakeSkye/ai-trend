@@ -124,28 +124,6 @@ Skydive 旨在与你协同并进。你可以调节其光标速度，也可以随
 
 欢迎聆听 Danny Kurtzman 和 Steve Way 分享关于 Skydive 如何赋能个体的更多故事——他们是一对挚友、创意人士，也是 The Good Bad Things 平台的联合创始人，该平台致力于重塑关于残障人士的故事。他们携手通过幽默、叙事以及坦诚直率的对话，打破世人对残障的传统看法，并展现残障群体的未来力量。
 
-- ChatGPT
-
-- 2026
-
-## 作者
-
-## 延伸阅读
-
-Research2026 年 9 月 3 日
-
-
-![oai ironclad cua 1x1](https://images.ctfassets.net/kftzwdyauwt9/23y88t0gUd7FSqVFa9n1uq/6d227695a77e7a2cf3e6607bc69e1cf2/oai_ironclad_cua_1x1.png?w=3840&q=90&fm=webp)
-
-
-Publication2026 年 10 月 6 日
-
-
-![Previewing Ultrafast mode — clean cover](https://images.ctfassets.net/kftzwdyauwt9/74UiHrTiZoKnbvpopDTG1s/d33291d426eac29a4a5c0563e717376d/previewing-ultrafast-mode--cover-1080x1080-v001.png?w=3840&q=90&fm=webp)
-
-
-Product2026 年 8 月 13 日
-
 ## 关联面试问题
 
 [Q59 · 面试官深挖你引用的一篇前沿论文或官方技术博客时，如何讲清适用边界而不被反问倒？](../面试/Q59.md)

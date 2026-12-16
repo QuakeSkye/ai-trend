@@ -20,3 +20,4 @@
 | T-006 | 公开阅读页、进度同步、筛选缓存与部署验证 | Codex | codex/reader-quality | 模板、scripts、cloudflare、工作流 | REVIEW |
 | T-007 | 阅读体验、笔记与项目规格 | Codex | codex/learning-notes | 阅读器模板、生成、笔记、测试、文档 | REVIEW |
 | T-008 | 主站明暗设计与本机模型对照 | Codex | codex/home-and-local-eval | 公开阅读器、生成、模型评测、笔记 | REVIEW |
+| T-009 | 分屏、正文收藏、图片查看和正文去噪 | Codex | codex/home-and-local-eval | 两模板、生成、阅读脚本、抽取、缓存与测试 | REVIEW |

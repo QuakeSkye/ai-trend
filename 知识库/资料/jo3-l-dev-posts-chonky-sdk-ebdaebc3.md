@@ -24,7 +24,7 @@ Go 链接器的死代码消除（DCE，用于剔除未引用代码）存在已�
 
 即使去除了反射，两个 SDK 依然占据了大量体积。以 OpenAI SDK 为例，其处理联合类型（union types）时，在包初始化函数 `func init()` 中通过 `apijson.RegisterUnion` 动态注册类型变体。由于 `init` 函数在加载时必须执行，哪怕业务代码从未声明或使用相关参数类型（如 `AudioVoiceNewParams`），链接器也无法将其剔除，最终导致海量自动生成的代码被迫打包进二进制。
 
-## 原文全译（含图）
+## 原文全译
 
 ## Anthropic 与 OpenAI 的 Go SDK 为何让我的二进制体积膨胀了 75 MB
 

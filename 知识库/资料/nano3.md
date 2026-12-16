@@ -34,13 +34,6 @@ Codex 对照原文整理
 
 2026 年 12 月 8 日
 
-- x.com
-
-- Facebook
-
-- LinkedIn
-
-- Mail
 
 Bea Alessio
 
@@ -50,19 +43,12 @@ Nicole Segaran
 
 Google DeepMind 助理产品经理
 
-- x.com
-
-- Facebook
-
-- LinkedIn
-
-- Mail
 
 
 ![an illustration of a person standing on a landscape with colorful carpets](https://storage.googleapis.com/gweb-uniblog-publish-prod/images/nano-banana__blog-header-no-brand.width-200.format-webp.webp)
 
 
-您的浏览器不支持音频元素。
+
 
 我们隆重推出 Nano Banana 3，这是我们最新的图像模型，旨在为您的视觉创作提供精准的控制能力。它能让您分离物体、将图像拆解为可编辑的图层，并在不破坏画面其他部分的前提下进行精细修改。即日起，您可以在 Gemini 应用、Google AI Studio 以及 Adobe、Figma 等创意工具中体验 Nano Banana 3。
 
@@ -181,18 +167,6 @@ Nano Banana 3 的诞生旨在拓展设计与创意开发的边界，放大人类
 - 面向企业客户：可通过 API 在 Gemini 企业版中体验（并逐步推广至 Agent），针对指定的 Google Workspace 商业版和企业版订阅用户，可在 Google Pics 应用以及 Google 文档、幻灯片、云端硬盘中使用，亦可在 Google Ads 中体验。
 
 Nano Banana 3 将图像生成真正转变成了一套完善的编辑工作流。我们期待看到用户如何用它打破界限，创造无限可能。
-
-## 在您的收件箱中获取来自 Google 的最新动态
-
-订阅我们的简讯，获取产品更新、活动资讯、特别优惠等内容。
-
-完成。还差最后一步。
-
-请查看您的收件箱以确认订阅。
-
-您也可以使用以下方式订阅：。
-
-您的信息将根据 Google 的隐私权政策进行使用。您可以随时退订。
 
 ## 可复制指令
 

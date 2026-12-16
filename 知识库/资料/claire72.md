@@ -40,17 +40,12 @@ Metaview 这期谈的是每周使用 AI 的员工占比。文中给出的具体�
 
 ### 我曾极度讨厌 GPT-6.2，但 GPT-6.3 Astra 让我彻底改观
 
-即刻收听：YouTube • Spotify • Apple Podcasts
+
 
 
 ![原文配图](https://www.lennysnewsletter.com/p/fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F69ee0268-01d6-411c-ab41-5f168a77583c_1600x114.png)
 
 
-本期赞助商：
-
-WorkOS——提供 SSO、SCIM、RBAC 等企业级能力，让你的应用迅速满足企业级交付标准
-
-Vanta——实现合规自动化，化繁为简保障系统安全
 
 在这一期单人播客中，Claire 让 GPT-6.3 Astra 和 Codex 持久模式（Persistent Mode）连续进行了 72 小时的真实实战演练——从调用 70 个子代理（subagent）连夜清理代码，到前端自动化测试、财务核算、股票分析研究，再到 3D 动画场景渲染。她深入分享了 Astra 在哪些场景下开拓了全新的创意空间，在哪些地方容易“翻车”，以及为什么她最终又回归了 Codex。
 
@@ -74,21 +69,18 @@ GPT-6.3 Astra 是 Claire 眼中“充满乐趣”的模型，是一次名副其�
 
 #### 本期节目包含的详细工作流拆解：
 
-↳ 使用 AI Agent 针对预览部署环境实现前端自动化 QA 测试：https://www.chatprd.ai/how-i-ai/workflows/automate-front-end-qa-testing-for-a-preview-deployment-using-an-ai-agent↳ 利用 AI 与 Blender 构建可交互的绘画风动画：https://www.chatprd.ai/how-i-ai/workflows/create-interactive-painterly-animations-using-ai-and-blender
+↳ 使用 AI Agent 针对预览部署环境实现前端自动化 QA 测试：https://www.chatprd.ai/how-i-ai/workflows/automate-front-end-qa-testing-for-a-preview-deployment-using-an-ai-agent
+
+↳ 利用 AI 与 Blender 构建可交互的绘画风动画：https://www.chatprd.ai/how-i-ai/workflows/create-interactive-painterly-animations-using-ai-and-blender
 
 ### Metaview 如何在全公司实现 90% 的 AI 使用率 | Nick Mayhew
 
-即刻收听：YouTube • Spotify • Apple Podcasts
+
 
 
 ![原文配图](https://www.lennysnewsletter.com/p/fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Ffd31ad2c-9e0d-494e-8044-6f55702ec08e_1600x114.png)
 
 
-本期赞助商：
-
-WorkOS——提供 SSO、SCIM、RBAC 等企业级能力，让你的应用迅速满足企业级交付标准
-
-Auros——AI 背后的全球化专业人才协作网络
 
 Metaview 在不到一年的时间内，将全公司的 AI 每周活跃使用率从不足 20% 提升到了接近 90%。本期节目中，产品团队成员 Nick Mayhew 详细剖析了公司的运营与财务团队如何借助 Claude Code 和 MCP（Model Context Protocol）将一份普通的电子表格改造成实时的分析系统，随后演示了 Metaview 内部的 Slack 代码 Agent——Rook，该系统已辅助合并了超过 1,600 个 PR。他还分享了在搭建这些系统的过程中，Metaview 在落地实践、Agent 设计以及成本控制方面总结出的宝贵经验。
 
@@ -112,14 +104,9 @@ Agent 扫清了阻碍人们投入所热爱事务的阻力。Nick 现在的写作
 
 #### 本期节目包含的详细工作流拆解：
 
-↳ 使用自定义 Claude 连接器（Connector）查询公司内部的 AI 使用落地数据：https://www.chatprd.ai/how-i-ai/workflows/query-your-company-s-ai-adoption-data-using-a-custom-claude-connector↳ 利用 Slack Agent 实现全自动化会议前置准备：https://www.chatprd.ai/how-i-ai/workflows/use-a-slack-agent-for-automated-meeting-preparation
+↳ 使用自定义 Claude 连接器（Connector）查询公司内部的 AI 使用落地数据：https://www.chatprd.ai/how-i-ai/workflows/query-your-company-s-ai-adoption-data-using-a-custom-claude-connector
 
-如果你喜欢这些内容，欢迎直接回复邮件，告诉我你还想深入了解哪些话题：AI 工程化工作流、团队招聘、增长策略、产品战略——任何方向均可。
-
-下周见，  
-Lenny
-
-又及：想在每期新节目发布的第一时间收听？记得在各大常用的播客客户端上点击“关注（Follow）”。
+↳ 利用 Slack Agent 实现全自动化会议前置准备：https://www.chatprd.ai/how-i-ai/workflows/use-a-slack-agent-for-automated-meeting-preparation
 
 ## 可复制指令
 

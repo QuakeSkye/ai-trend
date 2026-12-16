@@ -28,7 +28,7 @@ OpenAI 在这篇立场文章里讨论了一个长期问题。假如模型能快�
 
 机构表明目前不追求这种完全闭环的路线，同时仍希望模型可以提出方向并开展大规模实验。这两点并不矛盾。区分两者的标准是人能否有效评估结果、改变路线，而不只是实验中有没有使用 AI。这篇文章给出了方向和承诺，不能替代对每项实际研究的独立核验。
 
-## 原文全译（含图）
+## 原文全译
 
 2026 年 12 月 14 日
 
@@ -125,25 +125,5 @@ OpenAI 在这篇立场文章里讨论了一个长期问题。假如模型能快�
 这里的“赋能增强”（Augmentation）指的是辅助我们现有认知能力的工具和交互界面；并不涉及生物学改造或侵入式脑机接口。
 
 将我们旗下的一个研究团队命名为“RSI”曾引发过外界困惑，让人误以为我们打算放任 AI 系统在缺乏人类主导或监督的情况下自主构建后继模型。为了明确团队的研究重心，我们已将该团队正式更名为“科研智能”（Research Intelligence）团队。
-
-## 延伸阅读
-
-
-![Research acceleration: The view inside OpenAI > Cover image](https://images.ctfassets.net/kftzwdyauwt9/5kS3OG1Jfdja5xLmYcRwgr/f53b9dfe985df5969aff5dc41f2d1934/Art_Card__7_.png?w=3840&q=90&fm=webp)
-
-
-研究 · 2026 年 9 月 6 日
-
-
-![Perplexity and Intelligence — Cover](https://images.ctfassets.net/kftzwdyauwt9/59nry7GNOkiMyCfrmaFJw6/3dc84144a23b0d65fa06805ae13e6a53/perplexity-and-intelligence-cover.png?w=3840&q=90&fm=webp)
-
-
-研究 · 2026 年 11 月 22 日
-
-
-![Safety cases for frontier AI training > Card image](https://images.ctfassets.net/kftzwdyauwt9/1XyYuz1U7KqnQDU3dz8Ig9/aea6b4ea875a8dd7ee89e57cd9c3caef/safetfy-cases-for-frontier-ai-training-cover.png?w=3840&q=90&fm=webp)
-
-
-安全与对齐 · 2026 年 9 月 28 日
 
 [返回索引](../索引.md)

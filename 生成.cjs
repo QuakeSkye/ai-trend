@@ -125,8 +125,22 @@ const encodedNews = encoded(layoutRows.map(({reading, ...row}) => ({
   ...row, reading: {kind: reading?.kind}
 })));
 const encodedQuestions = encoded(questions);
-const workbenchBase = fs
-  .readFileSync(path.join(__dirname, '阅读器.tpl'), 'utf8')
+function loadReaderTemplate(file) {
+  const shared = {
+    '/*VIEWER_CSS*/':'figure-viewer.css',
+    '/*VIEWER_JS*/':'figure-viewer.js',
+    '<!--VIEWER_HTML-->':'figure-viewer.html',
+    '/*PANE_CSS*/':'reader-pane.css',
+    '/*PANE_JS*/':'reader-pane.js',
+  };
+  let tpl=fs.readFileSync(path.join(__dirname,file),'utf8');
+  for (const [marker,asset] of Object.entries(shared)) {
+    if(tpl.split(marker).length!==2)throw Error(file+' 模块占位异常 '+marker);
+    tpl=tpl.replace(marker,()=>fs.readFileSync(path.join(__dirname,'scripts',asset),'utf8'));
+  }
+  return tpl;
+}
+const workbenchBase = loadReaderTemplate('阅读器.tpl')
   .replace('/*STAMP*/', now)
   .replace('/*QUESTIONS*/', () => encodedQuestions);
 const quote = JSON.parse(fs.readFileSync('cache/read-v3/cb7b64f194874371a7c90a2e.src.json','utf8')).text
@@ -166,8 +180,7 @@ if(fs.existsSync(path.join(__dirname,'仅本地预览')) && process.env.AI_STUDY
 const homeCss = fs.readFileSync('assets/home/home.css','utf8')
   .replace('/*GLASS*/', () => fs.readFileSync('assets/home/glass.jpg').toString('base64'))
   .replace('/*FIBER*/', () => fs.readFileSync('assets/home/fiber.jpg').toString('base64'));
-const publicHtml = fs
-  .readFileSync(path.join(__dirname, '公开阅读器.tpl'), 'utf8')
+const publicHtml = loadReaderTemplate('公开阅读器.tpl')
   .replace('/*HOME_STYLE*/', () => homeCss)
   .replace('/*STAMP*/', now)
   .replace('/*NEWS*/', () => encodedNews);

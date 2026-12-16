@@ -80,30 +80,4 @@ OpenAI 回顾了七月启动的试点，称已有 33 个国家的约两万名研
 
 了解关于该计划的更多信息（在新窗口中打开）。
 
-- ChatGPT
-
-- 2026
-
-## 作者
-
-## 继续阅读
-
-
-![Dynamic Weird Machine Programming — Cover](https://images.ctfassets.net/kftzwdyauwt9/3ol9DEHPTeEYoPy6XiO77x/194989450dfb469928441ea9e4f94278/nginx-exploitability-gpt-6-cyber-cover.png?w=3840&q=90&fm=webp)
-
-
-研究 · 2026 年 12 月 15 日
-
-
-![An arc of blue and white stars between “GPT‑6.3” and “Astra” on a dark blue sky.](https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/543c4999-b995-4433-b898-1bb3a7b877c7.8d3a3e29.jpg)
-
-
-产品 · 2026 年 12 月 11 日
-
-
-![Reconstructing molecular structures with AI — Cover](https://images.ctfassets.net/kftzwdyauwt9/7AimR0tB4qtVXuyoJvf9Lp/7d93af4bb27e405025f75f1927fb8554/reconstructing-molecular-structures-with-ai-cover.png?w=3840&q=90&fm=webp)
-
-
-研究 · 2026 年 12 月 10 日
-
 [返回索引](../索引.md)

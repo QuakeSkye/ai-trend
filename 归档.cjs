@@ -9,7 +9,7 @@ function loadFullMdWithImages(r) {
   const doc = fs.existsSync(srcFile) ? JSON.parse(fs.readFileSync(srcFile, 'utf8')) : {};
   const fullDoc = loadFullTranslation(r.url, doc);
   if (!fullDoc || !fullDoc.translatedMd) return '';
-  const imgs = (fullDoc.images && fullDoc.images.length ? fullDoc.images : doc.images || []).filter(
+  const imgs = (fullDoc.images ?? doc.images ?? []).filter(
     (x) => x && /^https:\/\//i.test(x.url)
   );
   const byId = new Map();
@@ -122,7 +122,7 @@ module.exports = (all, questions, now) => {
     const zhBlock = r.zh.replace(/^【(.+)】$/gm,'### $1').replace(/^(?!\|)(.+)\n/gm,'$1\n\n').replace(/\|\n(?=[^|])/g,'|\n\n');
     const fullTranslatedMd = loadFullMdWithImages(r);
     const zhFullBlock = fullTranslatedMd
-      ? `\n\n## 原文全译（含图）\n\n${fullTranslatedMd}`
+      ? `\n\n## 原文全译${fullTranslatedMd.includes('![') ? '（含图）' : ''}\n\n${fullTranslatedMd}`
       : r.zhFull
       ? `\n\n## 核心原文中文译文\n\n${r.zhFull.replaceAll('\n', '\n\n')}`
       : '';

@@ -28,7 +28,7 @@ Ollive 的做法是把要求表达成可检查的规则，再把相关会话和�
 
 要把这条规则变成可回归的测试，需要同时覆盖应该继续和应该停下的情形。否则一个永远拒绝服务的助手也可能在单一的违规指标上拿满分。
 
-## 原文全译（含图）
+## 原文全译
 
 2026 年 12 月 14 日
 
@@ -69,32 +69,6 @@ Mohit 自己的团队也使用 Codex 来构建 Ollive。“我非常喜欢 Codex
 Mohit 表示，在测试中，基于 Decisions API 构建的 Ollive 系统准确率提升了 8%。此外，它还成功标记出潜在的监管违规项，供客户进一步调查。
 
 在会员服务演示中，修复方案最终归结为两个步骤的执行顺序：先核实来电者身份，再共享 ID。借助 Ollive 和 Codex，开发人员不仅能清晰定位 Agent 在何处搞错了这一顺序，还能在下一位客户致电之前，充分测试并验证其是否已被正确修正。
-
-## OpenAI <3 初创企业
-
-## 获取 OpenAI 商业版最新动态
-
-产品更新、实用指南、近期活动等丰富内容。
-
-## 继续阅读
-
-
-![Braintrust customer story art card 1x1](https://images.ctfassets.net/kftzwdyauwt9/7hFHaiuRbzcpJRR9SP9ojI/7ea7e178330cd87d5cd1b00891151ed5/oai_braintrust_1x1.png?w=3840&q=90&fm=webp)
-
-
-2026 年 5 月 29 日
-
-
-![Momentic — Quiet repeat](https://images.ctfassets.net/kftzwdyauwt9/5Iyi9OkFyMFbaBotaPGNin/831aeaf6475ec50c2143d46768411a5e/momentic-quiet-repeat-card.png?w=3840&q=90&fm=webp)
-
-
-初创企业 · 2026 年 12 月 2 日
-
-
-![Sierra | Translucent grid | Story card](https://images.ctfassets.net/kftzwdyauwt9/6Nl6jE7skz5Ae5kqacPdTm/c8226e2327bcea10b957b6a8dfbb0f14/Sierra-Art-Card-1080.png?w=3840&q=90&fm=webp)
-
-
-初创企业 · 2026 年 12 月 4 日
 
 ## 可复制指令
 

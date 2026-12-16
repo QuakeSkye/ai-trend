@@ -1,0 +1,53 @@
+[
+  {
+    "id": "spring-adk-wrapper",
+    "lane": "engineering",
+    "cat": "避坑",
+    "src": "Google ADK Java · GitHub",
+    "date": "2026-12-14",
+    "clock": "",
+    "title": "给模型加个故障切换层，为什么调用工具时才报类型错误？",
+    "body": "一位开发者给模型套上故障切换逻辑，普通请求能走通，带工具的备用路径却在第一次调用时失败。Google 的 Java 开发套件在新版里给这类配置加了警告。",
+    "tip": "日期取自 GitHub 发布页。原问题于十月三十日提交，十二月发布说明写的是增加警告，不能据此认定所有包装类都会自动修复。",
+    "prompt": "",
+    "url": "https://github.com/google/adk-java/releases/tag/v2.0.0",
+    "level": "立即采用",
+    "extra": "https://github.com/google/adk-java/issues/1731",
+    "zh": "包装类把实际调用转发给了底层模型，却忘了转发读取默认选项的 getOptions()。接口自己提供了一个默认实现，所以编译能通过。附带工具时，框架构造了通用选项，下游却按特定厂商的选项类型读取，最终抛出类型转换异常。\n给 Java 服务加路由、重试或监控时，除了测试正常调用，也要强制触发一次带工具的备用路径。比较包装前后的选项类型，往往比盯着最下游的异常位置更快找到原因。",
+    "zhFull": ""
+  },
+  {
+    "id": "codex-provider-filter",
+    "lane": "engineering",
+    "cat": "避坑",
+    "src": "OpenAI Codex · GitHub",
+    "date": "2026-12-11",
+    "clock": "",
+    "title": "同一个模型换了云平台，怎么就不能传音频了？",
+    "body": "Codex 的一份合并请求说明，内置目录给 GPT-6.3 Astra 标记了文本、图片和音频输入，接入另外两家云平台时却只保留文本和图片。",
+    "tip": "已核对 GitHub 合并请求正文。这里描述的是该版本 Codex 的接入配置，不能推断各云平台所有接口的永久限制。",
+    "prompt": "",
+    "url": "https://github.com/openai/codex/pull/67276",
+    "level": "立即采用",
+    "extra": "",
+    "zh": "接入层不光负责转发请求，还决定用户能看到哪些功能。此次改动在亚马逊云和谷歌云的接入路径中都过滤了不支持的持续推理选项，另外还在谷歌云路径里隐藏了快速模式。\n设计模型路由时，可以给每个模型和接入平台的组合分别登记能力。如果一段录音必须交给支持音频的接口处理，切换备用平台之前就得检查这个条件，不能只核对模型名称。",
+    "zhFull": ""
+  },
+  {
+    "id": "grok-build-rename",
+    "lane": "horizon",
+    "cat": "新发布",
+    "src": "Grok · Simon Willison 转引",
+    "date": "2026-11-30",
+    "clock": "",
+    "title": "Cursor 和原来的 Grok Build，现在分别叫什么？",
+    "body": "开发者 Josh Dunsterville 在社交平台上调侃这串改名。查回产品公告，原先的 Cursor 成了 Grok Build 桌面应用，原来的 Grok Build 终端界面则成了配套终端产品。",
+    "tip": "日期采用官方公告。十二月一日 Simon Willison 摘录了这条 X 发言，原帖未能直接打开。产品变化已按官方公告核实。",
+    "prompt": "",
+    "url": "https://grok.com/news/cursor-is-now-grok-build",
+    "level": "值得观察",
+    "extra": "https://simonwillison.net/2026/Dec/1/josh-dunsterville/",
+    "zh": "老教程里说的 Grok Build 可能只指终端。现在看到同一个名称，还要看作者用的是桌面编辑器还是终端。公告称桌面端保留了原来的编辑器、智能体会话和第三方模型，终端则引入了 Cursor 的智能体运行框架。\n还有一个容易混淆的产品叫 Grok Bot，面向一般知识工作。搜操作教程时加上桌面端、终端或团队助手等关键词，再对照文章日期，能少走不少弯路。",
+    "zhFull": ""
+  }
+]

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0"><head><title>AI 前沿选读</title></head><body>
+<outline text="01 每天看 · 官方动态">
+  <outline type="rss" text="OpenAI" title="OpenAI" xmlUrl="https://openai.com/news/rss.xml"/>
+  <outline type="rss" text="Google 全站 · 含最新 Gemini" title="Google 全站 · 含最新 Gemini" xmlUrl="https://blog.google/rss/"/>
+  <outline type="rss" text="Google DeepMind" title="Google DeepMind" xmlUrl="https://deepmind.google/blog/rss.xml"/>
+</outline>
+<outline text="02 跟人学 · 工作方式">
+  <outline type="rss" text="Ethan Mollick" title="Ethan Mollick" xmlUrl="https://www.oneusefulthing.org/feed"/>
+  <outline type="rss" text="Lenny · How I AI 等" title="Lenny · How I AI 等" xmlUrl="https://www.lennysnewsletter.com/feed"/>
+  <outline type="rss" text="Peter Steinberger" title="Peter Steinberger" xmlUrl="https://steipete.me/rss.xml"/>
+  <outline type="rss" text="Simon Willison" title="Simon Willison" xmlUrl="https://simonwillison.net/atom/everything/"/>
+</outline>
+<outline text="03 每周选读 · 研究与行业">
+  <outline type="rss" text="Nathan Lambert" title="Nathan Lambert" xmlUrl="https://www.interconnects.ai/feed"/>
+  <outline type="rss" text="Latent Space" title="Latent Space" xmlUrl="https://www.latent.space/feed"/>
+  <outline type="rss" text="Hugging Face" title="Hugging Face" xmlUrl="https://huggingface.co/blog/feed.xml"/>
+  <outline type="rss" text="Sebastian Raschka" title="Sebastian Raschka" xmlUrl="https://magazine.sebastianraschka.com/feed"/>
+</outline>
+<outline text="04 可选 · GitHub 动态">
+  <outline type="rss" text="OpenClaw 版本" title="OpenClaw 版本" xmlUrl="https://github.com/openclaw/openclaw/releases.atom"/>
+  <outline type="rss" text="xAI Cookbook 提交" title="xAI Cookbook 提交" xmlUrl="https://github.com/xai-org/xai-cookbook/commits/main.atom"/>
+</outline>
+</body></opml>

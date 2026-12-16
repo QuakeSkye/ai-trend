@@ -40,3 +40,13 @@ venv/
 # Local temporary scratch
 tmp/
 *.tmp
+
+# AI-Lab runtime, cache & Cloudflare artifacts
+scripts/node_modules/
+cache/
+cloudflare/.wrangler/
+cloudflare/node_modules/
+cloudflare/.cf/
+cloudflare/out/
+cloudflare/.cloudflare/
+.gdrive-sync.json

@@ -15,3 +15,4 @@
 | T-001 | 初始化 Git 仓库与多 Agent 协作文档 | Antigravity | `main` | `.gitignore`, `AGENTS.md`, `HANDOFF.md`, `TASKS.md`, `README.md` | `DONE` |
 | T-002 | 绑定 GitHub 远程仓库 `QuakeSkye/ai-trend` 并推送初始提交 | User / Antigravity | `main` | 仓库远程配置 | `DONE` |
 | T-003 | 在 ChatGPT / Codex Cloud 中连接该 GitHub 仓库 | User | - | ChatGPT GitHub 连接器 | `TODO` |
+| T-004 | 排查 Gemini 3.8 Flash API 地区限制原因并同步说明给 GPT | Antigravity | `main` | `HANDOFF.md`, `TASKS.md` | `DONE` |

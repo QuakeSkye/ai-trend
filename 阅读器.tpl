@@ -1067,7 +1067,6 @@ function renderNewsView(app, lane) {
 }
 
 function renderNewsListOnly(lane, today) {
-  closeReader(false);
   const list = q('#newsList');
   if (!list) return;
   const term = newsFilters.search.trim().toLowerCase();
@@ -1170,6 +1169,7 @@ function renderNewsListOnly(lane, today) {
     card.append(footer);
     list.append(card);
   }
+  relinkReaderCard();
 }
 
 const reader = q('#reader');
@@ -1225,7 +1225,7 @@ function hideReader() {
 }
 
 function closeReader(restoreFocus = true) {
-  if (!reader.open || refreshingList) return;
+  if (!reader.open) return;
   paneArticle=null;
   hideReader();
   readingFrom.setAttribute('aria-expanded', 'false');
@@ -1286,6 +1286,7 @@ q('#readerTop').onclick = () => {
 };
 reader.addEventListener('cancel', e => { e.preventDefault(); closeReader(); });
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && e.target.closest?.('input,select,textarea')) return;
   if (e.key === 'Escape' && !document.querySelector('#notebook[open]') && reader.open && !q('#imgLightbox')?.open) {
     e.preventDefault();
     closeReader();
@@ -1316,7 +1317,6 @@ backTop.addEventListener('click', () => {
 });
 
 function render() {
-  closeReader(false);
   const routesEl = q('#routes');
   routesEl.replaceChildren();
   ROUTES.forEach((name, i) => {

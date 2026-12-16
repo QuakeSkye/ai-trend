@@ -8,7 +8,6 @@ try {
 } catch {}
 let draggingPane = false;
 let paneArticle = null;
-let refreshingList = false;
 const saveControl = q('#readerSave');
 
 function sizePanels(desired, persist = false) {
@@ -62,19 +61,20 @@ function reflectReaderSave(){
   saveControl.title=label;
   saveControl.querySelector('span').textContent=active?'已收藏':'收藏';
 }
-// A saved story moves between lists. Refresh the left side without rebuilding
-// the article, losing the current tab, or closing a mobile modal.
 function refreshAfterSave(){
-  if(!reader.open || !paneArticle){ render(); return }
-  refreshingList=true;
-  try { render() } finally { refreshingList=false }
+  render();
+  reflectReaderSave();
+}
+// The article outlives its list entry. Reattach the highlight and focus target
+// only if the current filter includes it again. Never reopen or scroll it.
+function relinkReaderCard(){
+  if(!reader.open || !paneArticle)return;
   const card=document.getElementById(paneArticle.id);
   const replacement=card?.querySelector('.open-reading');
   if(replacement){
     readingFrom=replacement;
     readingFrom.setAttribute('aria-expanded','true');
   }
-  reflectReaderSave();
 }
 saveControl.onclick=()=>{
   if(!paneArticle)return;

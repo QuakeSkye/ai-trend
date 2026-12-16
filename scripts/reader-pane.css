@@ -1,3 +1,4 @@
+html:has(body.split-reading){scrollbar-gutter:stable}
 /* The divider stays outside the scrolling panes and is focusable by keyboard. */
 #splitHandle{display:none;position:fixed;z-index:36;inset:0 auto 0 var(--list-width);transform:translateX(-50%);width:16px;cursor:col-resize;touch-action:none;outline:0}
 .split-reading #splitHandle{display:block}

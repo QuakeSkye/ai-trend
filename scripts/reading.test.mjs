@@ -140,6 +140,11 @@ assert(!local.news.a && local.changedAt.a > first && local.news.b === 2)
 for(const page of [html,publicDist]) {
   assert(page.includes('id="readerSave"') && page.includes('id="splitHandle"'))
   assert.equal(page.split('function openLightbox(').length,2)
+  for(const name of ['renderNewsListOnly','render']){
+    const body=page.split('function '+name+'(')[1].split('\n}')[0]
+    assert(!body.includes('closeReader('), name+' 刷新列表时不能关闭右侧正文')
+    if(name==='renderNewsListOnly')assert(body.includes('relinkReaderCard()'))
+  }
   const template = page.replace(/const NEWS = .*;/,'')
   for(const label of ['结构化中文精读','原文配图已按原位自动加载','中文全文翻译','reading?.by']) assert(!template.includes(label),label)
 }

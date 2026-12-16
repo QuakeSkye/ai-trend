@@ -1,0 +1,85 @@
+[
+  {
+    "lane": "engineering",
+    "src": "Simon Willison",
+    "date": "2026-12-16",
+    "clock": "07:54",
+    "url": "https://simonwillison.net/2026/Dec/15/fly-sprites-datasette-agent",
+    "extra": "",
+    "id": "simonwillison-net-2026-dec-15-fly-sp-84683553",
+    "title": "利用 Fly Sprites 2.0 为 Datasette Agent 构建沙箱代码执行环境",
+    "body": "作者为解决 Datasette Agent 无法通过单纯 SQL 完成任意数据导入与清洗的问题，引入了沙箱代码执行能力。借助新发布的 Fly Sprites 2.0，作者构建了首个沙箱抽象后端插件 datasette-agent-sandbox-sprites。",
+    "tip": "依赖 Fly.io 提供的 Sprites 2.0 沙箱运行环境；适用于无法用纯 SQL 表达的复杂数据清理与任意数据导入场景。",
+    "zh": "【解决纯 SQL 无法表达的数据导入与清洗痛点】\nDatasette Agent 在处理任务时，单纯依赖 SQL 查询无法完成任意格式的数据导入以及复杂的清洗操作。为了解决该限制，作者一直寻求为其接入**沙箱代码执行**（sandboxed code execution）机制，使 Agent 能够在隔离环境中运行通用代码。\n【基于 Sprites 2.0 实现首个沙箱后端插件】\n随着 Fly.io 发布 Sprites 2.0 沙箱产品升级，作者开发了 `datasette-agent-sandbox-sprites` 插件演示。该插件作为通用的 `datasette-agent-sandbox` 抽象层的第一个具体后端实现。",
+    "zhFull": "",
+    "reading": {
+      "kind": "短讯",
+      "by": "gemini-3.8-flash · low",
+      "hash": "80eeaa2285a3bde0f3923aa6",
+      "size": 1472,
+      "checkedAt": "2026-12-16T03:17:34.265Z",
+      "evidence": [
+        3,
+        4
+      ]
+    },
+    "cat": "云原生与安全沙箱",
+    "level": "值得观察"
+  },
+  {
+    "lane": "horizon",
+    "src": "Hacker News · 社区精选",
+    "date": "2026-12-16",
+    "clock": "00:19",
+    "url": "https://jo3-l.dev/posts/chonky-sdk",
+    "extra": "https://news.ycombinator.com/item?id=50906767",
+    "id": "jo3-l-dev-posts-chonky-sdk-ebdaebc3",
+    "title": "Anthropic 与 OpenAI 的 Go SDK 为何让二进制体积膨胀 75 MB",
+    "body": "在 Go 项目中引入 Anthropic 和 OpenAI 的官方 SDK 会导致编译产物体积剧增 75 MB。这一问题是由 Go 链接器反射机制全局禁用死代码消除，以及两家 SDK 滥用 init 初始化函数强行常驻未用类型共同导致的。",
+    "tip": "若项目仅需基础的 LLM API 调用，作者建议直接发起原生 HTTP 请求，以规避 SDK 带来的体积负担。",
+    "zh": "【体积膨胀现象与初步排查】\n作者开发一个仅包含基础大模型调用的简单 Go 项目，编译后发现二进制体积超过 100 MB，其中高达 75 MB 来自 Anthropic 和 OpenAI 的 SDK。查看两家 SDK 代码库发现，其根目录文件极多，Anthropic SDK 甚至需要 2 GB 内存才能完成构建。\n【反射导致死代码消除（DCE）全局失效】\nGo 链接器的死代码消除（DCE，用于剔除未引用代码）存在已知限制：只要项目中任意位置使用了动态反射（如 `reflect.Value.MethodByName`），链接器就会保守地对所有导出方法禁用 DCE。作者的项目使用了标准库 `html/template`，该库深度依赖反射，导致原本只调用一个 API 的程序链接了约 500 个未使用的 SDK 服务方法。在临时移除模板库后，Anthropic SDK 的体积贡献从 25 MB 降至 8 MB，OpenAI SDK 从 51 MB 降至 25 MB。\n【SDK 内部 init 函数注册带来的强制引用】\n即使去除了反射，两个 SDK 依然占据了大量体积。以 OpenAI SDK 为例，其处理联合类型（union types）时，在包初始化函数 `func init()` 中通过 `apijson.RegisterUnion` 动态注册类型变体。由于 `init` 函数在加载时必须执行，哪怕业务代码从未声明或使用相关参数类型（如 `AudioVoiceNewParams`），链接器也无法将其剔除，最终导致海量自动生成的代码被迫打包进二进制。",
+    "zhFull": "",
+    "reading": {
+      "kind": "文章",
+      "by": "gemini-3.8-flash · low",
+      "hash": "b267f4a0645ba11bef47d6c5",
+      "size": 5947,
+      "checkedAt": "2026-12-16T03:17:37.556Z",
+      "evidence": [
+        2,
+        7,
+        10
+      ]
+    },
+    "cat": "软件开发",
+    "level": "值得观察"
+  },
+  {
+    "lane": "horizon",
+    "src": "Google 全站 · 含最新 Gemini",
+    "date": "2026-12-16",
+    "clock": "01:00",
+    "url": "https://blog.google/company-news/outreach-and-initiatives/google-org/cultureseeds",
+    "extra": "",
+    "id": "blog-google-company-news-outreach-an-89761679",
+    "title": "如何解决AI基准测试中的跨文化与跨语言偏差？",
+    "body": "直译英文基准无法反映全球7000多种语言背后的社交礼仪与风俗，静态测试集还极易泄漏进训练集导致模型死记硬背。Google.org通过资助CultureSEEDS项目，由本地专家沉淀文化种子并经AI扩充与母语验证，计划到2027年中产出至少500个经校验的基准知识库。",
+    "tip": "该方案依赖本地专家人工提取文化特征与母语研究员双重验证，若缺乏本土领域专业人员或小语种资源严重匮乏，生成测试质量将受限。",
+    "zh": "【直译英文测试集的缺陷与数据泄漏风险】\n现有的前沿AI基准测试（评估各模型表现的工具）仅覆盖了全球7000多种语言中的极少数。大多数跨语言评测仅仅依赖于将**英文问题直接翻译**，遗漏了手势、社交惯例与特定语境。此外，静态基准容易过时并泄漏至训练数据中，使得大模型仅靠记忆就能通过常规安全测试，无法体现真实的跨文化理解能力。\n【利用CultureSEEDS机制从语义延伸至具身场景】\nGoogle DeepMind联合安全团队提出“文化种子（culture seeds）”机制：先由本土专家记录易被翻译忽略的区域规范（例如不同国家对手势的接受度差异、特定价值取向），再由AI将这些种子转化为评估样本，最终由母语研究员校验。这一测试不仅针对文本，更扩展到语音、视觉与机器人领域——例如日本客户场景对**敬语层级**的严格要求，以及跨国医院视觉系统识别不同编码颜色的氧气瓶。\n【全球10所机构的产出指标与交付排期】\nGoogle.org为此投入100万美元，联合非洲、亚太、拉美的10家科研机构（覆盖豪萨语、斯瓦希里语、印尼语、纳瓦特尔语等本土及原住民语言）。研究团队计划在**2027年年中**之前对外开源：\n* 至少500个经专家验证的文化种子知识库\n* 基于文化种子自动派生新测试用例的开源工具链\n* AI Agent与具身机器人在跨文化场景出错的早期实证发现\n* 供其他地区复用的操作指南（Playbooks）与研讨工坊\n【延伸理解 · 非原文结论】\n相较于单纯堆砌多语言平行语料，将文化敏感特征模块化为“种子规则”并生成动态测试集，是低资源语种规避评估测试集污染的实用工程路径。",
+    "zhFull": "",
+    "reading": {
+      "kind": "文章",
+      "by": "gemini-3.8-flash · low",
+      "hash": "6d7469d0054d92cf827a9168",
+      "size": 7152,
+      "checkedAt": "2026-12-16T03:17:40.362Z",
+      "evidence": [
+        23,
+        25,
+        29
+      ]
+    },
+    "cat": "人工智能评估",
+    "level": "值得观察"
+  }
+]

@@ -18,7 +18,7 @@ on:
         description: '是否同步发布到 Cloudflare (study.coulson-finance.com)'
         required: false
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: write
@@ -60,7 +60,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: 'gemini-3.8-flash'
           GEMINI_THINKING_LEVEL: 'low'
-          AI_STUDY_FORCE_DIST: ${{ inputs.deploy_cloudflare == true && '1' || '0' }}
+          AI_STUDY_FORCE_DIST: '1'
         run: |
           node scripts/run-pipeline.mjs \
             --skip-gdrive \
@@ -68,14 +68,14 @@ jobs:
             --enrich-limit "${{ inputs.enrich_limit || '8' }}" \
             --translate-limit "${{ inputs.translate_limit || '16' }}"
 
-      - name: Deploy to Cloudflare (optional)
-        if: inputs.deploy_cloudflare == true
+      - name: Deploy to Cloudflare (when token is configured)
+        if: github.event_name != 'workflow_dispatch' || inputs.deploy_cloudflare == true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
-            echo "::error::勾选了 deploy_cloudflare，但未配置 CLOUDFLARE_API_TOKEN secret"
-            exit 1
+            echo "::notice::未配置 CLOUDFLARE_API_TOKEN secret，本次跳过 Cloudflare 自动部署（仓库内容仍会正常提交）"
+            exit 0
           fi
           npm ci --prefix cloudflare
           npm --prefix cloudflare test

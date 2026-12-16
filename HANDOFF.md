@@ -6,11 +6,23 @@
 - **项目名称**：`ai-trend`（AI 风向标）
 - **远程仓库**：`https://github.com/QuakeSkye/ai-trend.git`
 - **默认分支**：`main`（已追踪 `origin/main`）
-- **当前阶段**：首次提交已推送至 GitHub，等待在 ChatGPT / Codex Cloud 连接该仓库开始并行协作
+- **当前阶段**：`AI-Lab` 已全量合入本仓库，流水线自动化与 Cloudflare 线上版（`https://study.coulson-finance.com`）均已发布同步
 
 ---
 
 ## 交接记录
+
+### 2026-12-16 | Antigravity | `main`
+- **已完成**：
+  1. **项目全量合并迁入**：将原 `AI-Lab`（简报、本地精读、8 周 64 道面试题库、知识库、抓取/翻译脚本及 Cloudflare Worker）全部迁移进本仓库，`.env` / `.gdrive-sync.json` / `node_modules` 继续由 `.gitignore` 严格忽略。
+  2. **修复图片点击新开页/下载问题**：去掉 [scripts/layout.cjs](scripts/layout.cjs) 中包裹 `<img>` 的 `<a target="_blank">`，在 [阅读器.tpl](阅读器.tpl) 新增基于原生顶层 `<dialog id="imgLightbox">` 的页内放大灯箱（支持 50%–400% 缩放、滚轮、多图切换、Esc 关闭与原图外链）。
+  3. **三项提效改造上线**：
+     - [scripts/gemini.mjs](scripts/gemini.mjs) & [scripts/translate-full.mjs](scripts/translate-full.mjs)：单次输出上限升至 `65536`、分块阈值升至 `48000` 字符 + 超长文并发，绝大多数长文 1 次调用完成全译。
+     - [scripts/source.mjs](scripts/source.mjs)：本地抓取失败时自动降级调用 Gemini 3.8 Flash `urlContext` 兜底（带状态校验与防幻觉拦截）。
+     - [scripts/run-pipeline.mjs](scripts/run-pipeline.mjs) & [.github/workflows/ai-study-pipeline.yml](.github/workflows/ai-study-pipeline.yml)：实现「精读 ∥ 全译」并发流水线，新增每日北京时间 08:00 定时及手动触发 GitHub Actions。
+  4. **本地实测与线上发布**：本地跑通新增 3 篇资料（全库共 **81 条资料 + 64 道面试题 + 149 份知识库文档**），全部单测 PASS；已部署到 Cloudflare（`https://study.coulson-finance.com`，Version `a757ebc0-f376-4803-be76-1aa0c18b7ce0`）并验活通过。
+- **下一步（待用户在 GitHub 网页操作）**：
+  - 在 GitHub 仓库 `QuakeSkye/ai-trend` → **Settings → Secrets and variables → Actions** 配置 `GEMINI_API_KEY`（必填）与 `CLOUDFLARE_API_TOKEN`（如需 Actions 自动部署），即可让云端定时流水线全自动运行。
 
 ### 2026-12-15 | Antigravity -> GPT / Codex | `main`
 - **主题**：关于“Google API 调用 `gemini-3.8-flash` 报地区限制”的排查结论与建议

@@ -1,0 +1,8 @@
+{
+  "url": "https://simonwillison.net/2026/Dec/15/fly-sprites-datasette-agent",
+  "articleMdHash": "4a5688c6a667e061d8346450",
+  "translatedMd": "2026 年 12 月 15 日 - 链接博客\n\n利用 Fly Sprites 为 Datasette Agent 构建沙箱代码执行环境（降临历第 15 天）。Fly.io 今天发布了 Sprites 2.0——这是其 Sprites 沙箱产品的升级版本，我曾在今年一月份首次撰文介绍过它。\n\n我一直在寻找为 Datasette Agent 添加沙箱代码执行能力的方法，以支持导入任意格式的数据，以及执行无法仅用 SQL 查询表达的数据清洗操作。\n\n今天的视频演示了全新的 datasette-agent-sandbox-sprites 插件，这是我计划构建的通用 datasette-agent-sandbox 抽象层所支持的首个后端。\n\n免责声明：Fly.io 过去曾赞助过我的工作，但我对 Sprites 的热情完全出于个人兴趣，并未因制作此视频获得任何报酬。我不接商业推广内容。\n\n发布于 2026 年 12 月 15 日晚上 11:54\n\n## 近期文章\n\n- GPT-6.3 Astra 在视频生成与 3D 建模领域堪称性能猛兽 - 2026 年 12 月 13 日\n\n- dbshare.town 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库 - 2026 年 12 月 9 日\n\n- 一款通过 Cohere Transcribe 2 进行实时转录的 Web 应用 - 2026 年 12 月 7 日\n\n- Lenny's Podcast：编码已被彻底解决——我们接下来该做什么？ - 2026 年 11 月 29 日\n\n这是一篇由 Simon Willison 发布于 2026 年 12 月 15 日的链接博文。\n\nsandboxing 63 datasette 1,612 fly 42 datasette-agent 40\n\n### 每月简报\n\n每月赞助我 10 美元，即可通过电子邮件获取一份精心整理的当月最重要 LLM 进展摘要。\n\n付费让我为您提炼精华、精简信息！",
+  "images": [],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T03:19:00.215Z"
+}

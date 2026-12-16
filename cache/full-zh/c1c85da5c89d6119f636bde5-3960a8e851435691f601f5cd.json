@@ -1,0 +1,27 @@
+{
+  "url": "https://www.langchain.com/blog/polly-langsmith-ga",
+  "articleMdHash": "3960a8e851435691f601f5cd",
+  "translatedMd": "## Polly 现已在 LangSmith 的各个工作场景中全面开放（GA）\n\n注：截至 2026 年 12 月，Polly 现已成为 LangSmith Engine 的一部分\n\n调试 Agent 与调试你以往构建的任何系统都截然不同。链路追踪（Trace）可能深达数百步，Prompt 绵延数千行；而一旦出错，导致问题的上下文往往深埋在某个隐秘的环节之中。\n\n我们打造 Polly 的初衷，就是为了让它成为一个能够通读 300 步 Trace、精准定位故障并清晰还原事发现场的 AI 助手。今天，Polly 正式面向所有 LangSmith 用户全面开放（GA）。\n\n## 带来了哪些改变\n\n此前，Polly 仅存在于 LangSmith 的少数几个位置（Trace 页面、Thread 视图以及 Playground）。如今，我们全面拓展了 Polly 的能力覆盖范围与操作界面。\n\n以下是今日呈现的全新变化：\n\n- Polly 贯穿 LangSmith 的所有页面。无论是在 Tracing 项目、Runs、Threads、Experiments、Datasets、Annotation Queues、Evaluators 还是 Playground 中——Polly 都会在每个页面或工作流的右下角随时待命。\n\n- Polly 具备跨会话记忆能力。开始调试一条 Trace，切换到 Experiments 对比多轮运行结果，再切回来，Polly 依然清楚你刚才在处理什么。这种跨页面跳转的上下文持久化机制，大幅减少了在不同视图之间切换时的阻碍。\n\n- Polly 具备主动执行操作的能力。除了回答疑问，Polly 还可以更新你的 Prompt、从失败的运行记录中创建数据集、筛选项目视图、编写评估器（Evaluator）代码以及对比实验。因此，Polly 就像是你团队中一位随时能够提供实操援助的工程师伙伴。\n\n## Polly 的核心优势场景\n\n### 顺藤摸瓜，全流程跟进问题\n\n最棘手的调试难题往往不会局限在单一页面中。你可能从某条 Trace 开始排查，接着意识到需要与另一个实验进行对比，随后将一个样本抽提到数据集中，最后再去修正 Prompt。现在，Polly 能够全程跟进这一整套工作流，且在此过程中始终保持上下文完好无损。\n\n在 Thread 视图中，Polly 在分析经历多轮往返交互的 Thread（即用户与你的 Agent 之间的完整会话）时同样极为强大。你无需亲自逐条阅读每一条消息，只需向它提问：\n\n- “用户看起来感到沮丧吗？”\n\n- “用户遇到了哪些具体问题？”\n\n- “用户的问题是否得到了解决？”\n\n- “该会话线程的核心议题是什么？”\n\n[[IMG:1]]\n\n> 图注：使用 Polly 分析 Thread 中的用户情绪\n\nPolly 结合完整的对话上下文给出回答，能够帮助你迅速洞察用户情绪、对话结果以及交互模式。\n\n更快速、更出色地编写评估器\n\nPolly 现在可以在 Evaluators 面板中直接协助你编写和优化评估逻辑。你可以让 Polly 编写一个用于检测幻觉（Hallucination）的评估器、提升现有评估器的准确率，或是添加针对边界情况（Edge Cases）的处理逻辑。它不仅能生成代码，还能阐明其检测逻辑，并与你协同迭代。这使你能够将更少的时间耗费在脚手架代码上，将更多精力聚焦于评估器真正需要捕捉的核心问题。\n\n[[IMG:2]]\n\n> 图注：使用 Polly 编写并改进评估器\n\n将实验结果转化为明确的决策依据\n\n在执行完一次评估（Eval）后，询问 Polly 哪个实验表现最优，它将基于你的真实数据给出极具参考价值的建议。你也可以要求 Polly 直接对比两次运行记录。这能帮助你明确判断究竟哪次 Prompt 调整、哪个模型或架构改动真正带来了实质性提升，而无需手动逐项解析每份结果。\n\n[[IMG:3]]\n\n> 图注：使用 Polly 对比不同实验的结果\n\n## 我们是如何打造 Polly 的\n\n在构建 Polly 之前，我们投入了大量时间与在 LangSmith 上构建生产级 Agent 的团队并肩协作。反复出现的故障模式如出一辙：Trace 过于冗长难以通篇审阅，Prompt 错综复杂难以逻辑推导，对话链路过长难以持续追踪。\n\nPolly 并非要取代工程师的技术判断，而是接管那些拖慢你效率的繁琐环节。Polly 能够理解你当前所关注的内容，据此采取行动，并在整个调试会话期间始终与你步调一致。\n\n## 立即体验\n\n如果你已经是 LangSmith 用户，Polly 已在右下角静候调用。你可以在任意页面使用快捷键 Cmd+I（Mac）或 Ctrl+I（Windows/Linux）唤起 Polly。\n\n要开始与 Polly 对话，只需在工作区机密变量（Workspace Secret）中添加你所选模型提供商的 API 密钥，整个过程仅需 2 分钟。具体操作可参阅我们的官方文档。\n\n如果你是 LangSmith 的新用户，首先需要配置 Tracing。一旦数据流入 LangSmith，Polly 即可开始协助你洞察系统运行状态并指导如何进行优化。\n\n### 相关推荐\n\n#### 借助 Deep Agents、LangSmith 与开源权重模型加速科学探索\n\n#### 在第二代前沿智能（Second Frontier of Intelligence）之上构建系统的真实要义\n\n#### LangSmith Managed Agents 正式发布\n\n### 洞察你的 Agent 究竟在如何运行\n\nLangSmith 作为我们的 Agent 工程化平台，致力于协助开发者调试 Agent 的每一次决策、评估迭代变更，并实现一键部署。",
+  "images": [
+    {
+      "id": 1,
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cb92c5b9745cbd111603e5_data-src-image-189bc895-c024-4ff3-86a2-7c9ec1ff9de6.png",
+      "alt": "",
+      "caption": "Using Polly to understand user sentiment in a thread"
+    },
+    {
+      "id": 2,
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cb92c5b9745cbd111603e8_data-src-image-7d448aab-cb92-4659-86b5-7eca1022502e.png",
+      "alt": "",
+      "caption": "Using Polly to write and improve an evaluator"
+    },
+    {
+      "id": 3,
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cb92c5b9745cbd111603f0_data-src-image-0f058228-52b6-4a19-91cb-49d292f0d3fd.png",
+      "alt": "",
+      "caption": "Using Polly to compare the results of different experiments"
+    }
+  ],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:51:00.392Z"
+}

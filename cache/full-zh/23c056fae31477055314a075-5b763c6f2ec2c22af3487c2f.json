@@ -1,0 +1,8 @@
+{
+  "url": "https://simonwillison.net/2026/Dec/14/sarah-drasner",
+  "articleMdHash": "5b763c6f2ec2c22af3487c2f",
+  "translatedMd": "2026年12月14日\n\nAI 改变了现状：它极大地消除了以往阻碍团队采用 WASM 的工具链以及 FFI/绑定层面的摩擦，同时催生了对快速、便携沙盒的庞大新需求。[...]\n\n你不再需要拥有像 Google 那样庞大的平台团队才能关注这一领域。如果你正在构建插件系统、边缘计算、多端共享逻辑，或是为 Agent 生成的代码构建沙盒，那么关于 WASM 的价值评估已经发生了根本性的变化。如果你几年前曾放弃过它，现在值得重新审视一番了。\n\n—— Sarah Drasner，《重新评估我们如何使用 WebAssembly》（*Recalculating How We Use WebAssembly*）",
+  "images": [],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:50:19.222Z"
+}

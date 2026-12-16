@@ -43,7 +43,11 @@ tmp/
 
 # AI-Lab runtime, cache & Cloudflare artifacts
 scripts/node_modules/
-cache/
+cache/*
+!cache/full-zh/
+!cache/read-v3/
+cache/read-v3/*
+!cache/read-v3/*.src.json
 cloudflare/.wrangler/
 cloudflare/node_modules/
 cloudflare/.cf/

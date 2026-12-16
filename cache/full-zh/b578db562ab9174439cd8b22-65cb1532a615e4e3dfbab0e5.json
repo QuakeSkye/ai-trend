@@ -1,0 +1,8 @@
+{
+  "url": "https://simonwillison.net/2026/Dec/14/sqlite-utils/",
+  "articleMdHash": "65cb1532a615e4e3dfbab0e5",
+  "translatedMd": "`table.transform()` 和 `table.extract()` 现在支持接收 `before_swap=` 回调函数。你可以在数据行完成复制之后、新表替换原表之前，使用该回调来检查或修改替换表。（#1064）\n\n该特性由 GPT-6.3 Astra 提出，旨在帮助解决 Datasette 列提取实现中的一个极端边缘情况（edge case）。",
+  "images": [],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:45:05.397Z"
+}

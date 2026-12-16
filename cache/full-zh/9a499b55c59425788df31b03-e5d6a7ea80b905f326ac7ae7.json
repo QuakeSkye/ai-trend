@@ -1,0 +1,8 @@
+{
+  "url": "https://github.com/openai/codex/pull/67276",
+  "articleMdHash": "e5d6a7ea80b905f326ac7ae7",
+  "translatedMd": "将 GPT-6.3 Astra 添加至 Codex 模型目录\n\n## 变更内容\n\n- 将 gpt-6.3-astra 设为内置模型目录中的默认模型，并在 Amazon Bedrock 和 Vertex AI 上赋予其最高优先级。包含针对 Bedrock Runtime 的全球以及美国跨区域配置文件（cross-region profiles）。\n\n- 在内置目录中声明支持文本、图像和音频输入。将 Bedrock 和 Vertex AI 上的 GPT-6.3 Astra 限制为仅支持文本和图像输入。\n\n- 在 Bedrock 和 Vertex AI 上过滤掉持久化推理（Persistent reasoning），因为这两个云厂商均不支持禁用该特性的推理力度（disabled reasoning effort）。在 Vertex AI 上隐藏不受支持的 Fast 层级。\n\n## 测试\n\n扩展测试覆盖范围，涵盖 Bedrock 的回退与跨区域选择、使用 GPT-6.3 Astra 的 Vertex AI 请求，以及针对特定云厂商的能力过滤机制。更新模型选择器的快照以适配全新的排序规则和默认设置。",
+  "images": [],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:48:33.775Z"
+}

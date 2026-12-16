@@ -1,0 +1,10 @@
+{
+  "title": "Simon Willison’s Weblog",
+  "text": "table.transform() and table.extract() now accept a before_swap= callback. You can use this to inspect or modify the replacement table after the rows have been copied but before it takes the place of the original. (#1064)\nThat feature was suggested by GPT-6.3 Astra to help resolve an edge case in the implementation of column extraction for Datasette.",
+  "images": [],
+  "articleMd": "table.transform() and table.extract() now accept a before_swap= callback. You can use this to inspect or modify the replacement table after the rows have been copied but before it takes the place of the original. (#1064)\n\nThat feature was suggested by GPT-6.3 Astra to help resolve an edge case in the implementation of column extraction for Datasette.",
+  "articleMdHash": "65cb1532a615e4e3dfbab0e5",
+  "url": "https://simonwillison.net/2026/Dec/14/sqlite-utils/",
+  "hash": "7f49d3c7b15c0ae3c672d46a",
+  "at": "2026-12-16T02:43:27.944Z"
+}

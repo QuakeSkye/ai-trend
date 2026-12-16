@@ -1,0 +1,8 @@
+{
+  "url": "https://news.ycombinator.com/item?id=50537260",
+  "articleMdHash": "c84238562f3207450ba7ea27",
+  "translatedMd": "讨论背景（上级留言或标题）\nClaude Code 团队如何看待验证机制（Verification）\n\n评论作者 d-sanoj\n我曾让一个 Agent 去编写某项功能及其对应的测试用例，结果测试全绿，但功能本身却是错的。有时候，测试用例不过是恰好迎合了那些 Bug 而已。",
+  "images": [],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:48:29.070Z"
+}

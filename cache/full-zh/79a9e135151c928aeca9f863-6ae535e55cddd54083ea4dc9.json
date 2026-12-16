@@ -1,0 +1,21 @@
+{
+  "url": "https://grok.com/guides/bot/grok-bot-for-gtm",
+  "articleMdHash": "6ae535e55cddd54083ea4dc9",
+  "translatedMd": "## 面向 GTM 的 Grok Bot\n\n我是如何在 SpaceXSI 将 Grok Bot 应用于企业级 GTM（Go-to-Market，走向市场）的：一位幕僚长（Chief of Staff）、潜客挖掘与客户 Prompt、实时幻灯片演示，以及团队的其他成员。\n\n这就是我在 SpaceXSI 将 Grok Bot 应用于企业级 GTM 的方式。\n\n当我们最初在内部对这款产品进行“吃狗粮”（Dogfooding，内部试用）时，Grok Bot 很快在全公司范围内得到了普及。我撰写了一份内部 Notion 文档，记录了我如何使用 Grok Bot 并分享给我的团队。如果这份指南对其他正在配置 Grok Bot 的 GTM 团队有所帮助，我也非常乐意将它公开分享出来。\n\nGrok Bot 给我的感觉截然不同，因为它不仅仅是一个思考伙伴，更是一个我可以信赖、能够独立端到端执行并完成实际任务的工具。每周它都会对我的工作方式有更深的理解，并且变得越来越敏锐。\n\n## 上手实用技巧\n\n确保 Grok Bot 已经连接到了你日常使用的工具，例如：Salesforce、Gmail、日历（Calendar）、表格（Sheets）、云端硬盘（Drive）、Slack、Notion、用于会议纪要的 Granola、用于幻灯片的 Figma、X、LinkedIn、你的数据仓库等等。\n\n[[IMG:1]]\n\nBot 拥有自己 24/7 全天候运行的独立计算机，因此即使你合上笔记本电脑，它也能继续完成任务。\n\n你的 Bot 具备记忆能力，因此它会记住你的偏好，并学习你的写作风格。你可以让 Bot 扫描你的 Gmail 和 Slack，以此来掌握你的行文表达习惯。\n\n我最喜欢的使用方式之一是通过移动端 App 配合语音输入，这样即便不在电脑前，我也能给 Bot 分配任务。这使得我在无法使用笔记本电脑时，制作幻灯片或从各工具中调取信息变得极其方便。\n\n## 组建并运行你自己的 Bot 团队\n\n幕僚长（Chief of Staff）\n\n我的“幕僚长”负责会议筹备、收件箱管理、通话后的跟进草稿撰写，并负责统筹协调团队中的其他成员。你可以让你的幕僚长去启动其他 Agent，并将你的各类 Bot 分门别类地组织好。我喜欢把“幕僚长”置顶，因为这个 Bot 是我使用频率最高的。\n\n每日会议筹备\n\n让你的 Bot 建立一套日常例行流程（Routine），为你当天的会议做准备，并从你的工具链（Salesforce、Gmail、Slack、Granola、Gong，或者在遇到新会议时进行在线调研）中抓取信息。我更偏好简短、便于速览的输出结果，这样我在通勤路上就能用手机快速阅读。你还可以让你的 Bot 在当天的通话前创建定制化的演示文稿（它会调用我的幻灯片演示 Bot）。\n\n[[IMG:2]]\n\n潜客挖掘 Bot（Prospecting Bot）\n\n负责构建商机管线生成计划（Pipeline Gen Plans）、抓取意向数据（Intent Data）、开展深度调研（它会观看网络研讨会、收听播客、查找博文、扫描 LinkedIn/X 上的相关动态）。它会根据目标公司的优先级和个性化切入点来定制沟通话术，在 Gmail 中生成草稿，并以你的口吻将话术组织成文。我喜欢让它在夜间运行，以便第二天一早就能直接取用。\n\n客户专家（Customer Expert）\n\n每个战略客户分配一个专属 Agent（同样适用于核心潜客）。它会监控相关的 Slack 频道，提炼通话、电子邮件和 Slack 讨论帖（Threads）的核心内容，并针对该客户生成每周媒体综述（包括高管在 X / LinkedIn 上的相关发言，观看网络研讨会，查找播客和博文）。它还会标记通话中提及的功能需求，同步支持工单（Support Tickets）的最新进展，并为客户挖掘与其相关的新功能。\n\n每周媒体综述：\n\n数据分析 Agent（Data Analysis Agent）\n\n我将它连接到相关工具，以追踪我负责的整个客户群（Book of Business）的使用数据。\n\n产品专家（Product Expert）\n\n我把它称为“10x 工程师”。这是一个连接到底层代码库的 Agent，用于解答超出我产品知识范畴的深层次技术问题。当客户在通话中实时提出某些技术问题时，我会询问这个 Agent，它会返回一个面向客户的现成解答，我无需再去打扰工程师，也不用在 Slack、Notion、各类文档中大海捞针。如果你没有代码仓库的访问权限，像 Glean 这样的内部知识库工具也可以作为替代的数据源。\n\n1:1 沟通 Agent（1:1 Agent）\n\n为我每周与主管的同步会议做准备。我会用 Granola 记录我们的会议内容，从而将我和主管在 1:1 沟通中讨论的任务直接分派下去，并设置好跟进提醒。\n\n业绩预测 Bot（Forecasting Bot）\n\n从 Granola、Gong、Slack 和电子邮件中抓取信息，并自动更新 Salesforce 中的商机备注（Opportunity Notes）。我会指定更新内容的格式规范，这有助于我精简业绩预测会议的流程，并确保我的跟进记录时刻保持最新状态。\n\n幻灯片演示（Slides）\n\n我的幻灯片演示 Bot 负责在 Figma 中基于我们的品牌视觉系统以及它所维护的主模版（Master Deck）来制作客户方案文稿。它会创建副本以针对每个客户进行定制，甚至还能将演示文稿翻译成其他语言。在刚开始时，你需要先为该 Bot 提供你的设计规范。\n\n我最喜欢的一项技能（Skill），是在我与客户通话期间，根据 Granola 的实时转录文本自动更新幻灯片。在通话结束前 5 到 10 分钟停止 Granola 录制并实时运行该指令，这样你就能在通话收尾时，直接拿出一张根据客户刚刚在需求挖掘（Discovery）阶段所陈述的内容而生成的幻灯片；你也可以将其作为会后跟进材料，或作为下一次通话的开场白。\n\n销售教练（Sales Coach）\n\n让你的 Bot 在 Gong 上观摩你的外部通话，并就哪些地方可以改进、哪些地方表现良好为你提供复盘反馈。\n\n## 实用建议与技能技巧\n\n- 像对待新入职的团队成员一样引导（Onboard）Grok Bot。第一次共同执行某项任务时，我会让该 Agent 进行屏幕录制、接管电脑并进行实操演示，然后让它把这段录制流程沉淀为一项技能（Skill）。例如：我曾向我的 Bot 演示过我平时是如何在 X 上调研利益相关者（Stakeholders）的。\n\n- 喂给它你的文字素材。在它起草任何内容之前，让它扫描你已发送的邮件，并建立一份风格画像（Style Profile）。给你的 Bot 提供几个令你满意的外联话术（Outreach）范例。\n\n- 及时向你的 Bot 提供反馈，并针对你不喜欢的输出结果设立规则。我会创建各项技能（例如：我有一个“去除废话口水话”的 Anti-slop 技能）和规则，并随着时间推移持续进行编辑；每次我纠正或引导 Agent 时，我都会让它将相关要点补充到我的技能库中。\n\n- 你的 Bot 可以实现并行化工作。告诉你的 Bot 为各项并行任务启动多个云端 Agent，并为此创建一项专用技能。\n\n- 让你的“幕僚长”全面审视你所有的 Bot 与任务，看看是否有任何环节可以进一步自动化、并行化或更合理地组织编排。你也可以让它清理掉那些不必要的例行流程（Routines）。\n\n- 你可以将多个 Bot 拉进一个群聊中协同处理任务，你的 Bot 也可以调用你其他专业的 Agent（例如：为了制作演示文稿，我的“幕僚长”Bot 经常会去调用我的“幻灯片演示”Bot）。\n\n每周我都在不断迭代优化自己使用 Grok Bot 的方式。这是第一款让我觉得像是一位值得信赖的同事的 AI 工具，我不需要频繁重写它输出的内容，也不必时刻“照看”这个 Agent。我白天的大部分时间都在开会，所以过去我常常不得不在晚上的几个小时里加班处理行政琐事。现在，我可以把大部分此类工作分派给我的 Bot 团队，将更多的时间倾注在客户面前。\n\n你可以在这里试用 Grok Bot，欢迎随时向我反馈你的使用体验！",
+  "images": [
+    {
+      "id": 1,
+      "url": "https://media.x.ai/cdn-cgi/image/fit=scale-down,onerror=redirect,width=581,height=193,f=auto/v1/website/grok-bot-guides-grok-bot-for-gtm-02-computer-9eeacee3.jpg",
+      "alt": "Grok Bot has its own computer",
+      "caption": "Grok Bot has its own computer"
+    },
+    {
+      "id": 2,
+      "url": "https://media.x.ai/cdn-cgi/image/fit=scale-down,onerror=redirect,width=636,height=267,f=auto/v1/website/grok-bot-guides-grok-bot-for-gtm-05-daily-prep-06d1d107.jpg",
+      "alt": "Daily meeting prep",
+      "caption": "Daily meeting prep"
+    }
+  ],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:44:28.970Z"
+}

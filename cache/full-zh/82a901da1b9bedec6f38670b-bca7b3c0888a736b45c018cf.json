@@ -1,0 +1,15 @@
+{
+  "url": "https://github.com/anthropics/skills",
+  "articleMdHash": "bca7b3c0888a736b45c018cf",
+  "translatedMd": "注意：本代码仓库包含 Anthropic 为 Claude 实现的 Skills（技能）。有关 Agent Skills 标准的更多信息，请参阅 agentskills.io。\n\n[[IMG:1]]\n\n## Skills（技能）\n\nSkills 是由指令、脚本和资源组成的文件夹，Claude 可以动态加载它们，以提升在特定专业任务上的表现。无论是按照贵公司的品牌指南创建文档、使用贵组织的特定工作流分析数据，还是自动化处理个人任务，Skills 都能教会 Claude 如何以可复现的方式完成这些特定任务。\n\n如需了解更多信息，请查看：\n\n- 什么是 Skills？\n\n- 在 Claude 中使用 Skills\n\n- 如何创建自定义 Skills\n\n- 利用 Agent Skills 为智能体赋能以应对真实世界\n\n## 关于本代码仓库\n\n本代码仓库包含展示 Claude Skills 系统潜力的示例。这些技能涵盖了从创意应用（艺术、音乐、设计）到技术任务（测试 Web 应用、MCP 服务器生成），再到企业级工作流（沟通、品牌设计等）的广泛领域。\n\n每个技能都是独立的，保存在各自的文件夹中，并配有一个 `SKILL.md` 文件，其中包含 Claude 所使用的指令和元数据。你可以浏览这些技能，为你自己的技能寻找灵感，或理解不同的设计模式与实现方式。\n\n本仓库中的许多技能都是开源的（Apache 2.0 协议）。我们还在 `skills/docx`、`skills/pdf`、`skills/pptx` 和 `skills/xlsx` 子文件夹中，附带了支撑 Claude 底层文档能力的“文档创建与编辑”技能。这些同样是开源的（Apache 2.0 协议），我们希望将其分享给开发者，作为正在生产级 AI 应用中活跃运行的复杂技能的参考范例。\n\n## 免责声明\n\n这些技能仅用于演示和教学目的。尽管 Claude 中可能已具备其中的某些能力，但你从 Claude 获取的实际实现和行为可能与这些技能中所展示的有所不同。这些技能旨在展示其模式和可能性。在将技能用于关键任务之前，请务必在你的环境中进行全面测试。\n\n## 技能集合\n\n- `./skills`：包含创意与设计、开发与技术、企业与沟通以及文档技能的示例\n\n- `./spec`：Agent Skills 规范\n\n- `./template`：技能模板\n\n## 在 Claude Code、Claude.ai 以及 API 中试用\n\n## Claude Code\n\n你可以在 Claude Code 中运行以下命令，将本代码仓库注册为 Claude Code 插件市场：\n\n```\n/plugin marketplace add anthropics/skills\n```\n\n然后，安装特定的一套技能：\n\n- 选择“Browse and install plugins”（浏览并安装插件）\n\n- 选择 `anthropic-agent-skills`\n\n- 选择 `document-skills` 或 `example-skills`\n\n- 选择“Install now”（立即安装）\n\n或者，也可以直接通过以下命令安装任一插件：\n\n```\n/plugin install document-skills@anthropic-agent-skills\n/plugin install example-skills@anthropic-agent-skills\n```\n\n安装插件后，只需在对话中提及该技能即可使用。例如，如果你从市场安装了 `document-skills` 插件，你可以向 Claude Code 发送类似如下的指令：“使用 PDF 技能从 path/to/some-file.pdf 中提取表单字段”。\n\n## Claude.ai\n\n这些示例技能已全部向 Claude.ai 的付费方案用户开放。\n\n要使用本仓库中的任何技能或上传自定义技能，请按照“在 Claude 中使用 Skills”中的说明进行操作。\n\n## Claude API\n\n你可以通过 Claude API 使用 Anthropic 预构建的技能，也可以上传自定义技能。更多信息请参阅“Skills API 快速入门”。\n\n## 创建一个基础技能\n\n技能的创建非常简单——只需一个包含 `SKILL.md` 文件的文件夹，文件中包含 YAML 前置元数据（frontmatter）和指令。你可以将本仓库中的 `template-skill` 作为起点：\n\n```\n---\nname: my-skill-name\ndescription: A clear description of what this skill does and when to use it\n---\n\n# My Skill Name\n\n[Add your instructions here that Claude will follow when this skill is active]\n\n## Examples\n- Example usage 1\n- Example usage 2\n\n## Guidelines\n- Guideline 1\n- Guideline 2\n```\n\n前置元数据仅需包含两个字段：\n\n- `name` - 你的技能的唯一标识符（小写，用连字符表示空格）\n\n- `description` - 关于该技能的作用及其触发/使用时机的完整描述\n\n下方的 Markdown 正文包含了 Claude 将遵循的指令、示例和准则。有关更多详细信息，请参阅“如何创建自定义 Skills”。\n\n## 合作伙伴技能\n\nSkills 是教会 Claude 如何更好地使用特定软件的绝佳方式。随着我们发现来自合作伙伴的优秀示例技能，我们可能会在此处重点展示：\n\n- Notion - 适用于 Claude 的 Notion 技能",
+  "images": [
+    {
+      "id": 1,
+      "url": "https://camo.githubusercontent.com/1eee1efbe838e31f0782abcd65352005b9c7afba3f47ae36e9a929715db1f317/68747470733a2f2f736b696c6c732e73682f622f616e7468726f706963732f736b696c6c73",
+      "alt": "skills.sh",
+      "caption": "skills.sh"
+    }
+  ],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:44:08.961Z"
+}

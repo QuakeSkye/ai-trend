@@ -1,0 +1,15 @@
+{
+  "url": "https://latent.space/p/harbor",
+  "articleMdHash": "9e74ea94c88edba16ce5ea73",
+  "translatedMd": "[[IMG:1]]\n\n打造了 Terminal-Bench 的团队，究竟是如何一步步建立起 AI 智能体（Agent）评估（Eval）的基础架构标准的？\n\n今年二月我们去参加 Harbor 的线下聚会时，现场座无虚席、甚至连站立的空间都所剩无几。在 NeurIPS 大会上，Harbor Index 贡献者 Xiangning Lin 指出，高校实验室目前正与前沿实验室使用相同的工具来构建各自的基准测试。\n\nHarbor 背后的公司 Manifest 联合创始人 Alex Shaw（@alexgshaw）再次做客我们的播客节目。他向我们完整拆解了一个 Harbor 任务的全流程：从智能体执行工作的沙盒环境，一直到判定任务是否通过的验证器（Verifier）。在节目中我们最喜欢的一个失败案例是：团队曾要求智能体进行作弊，结果它先是老老实实地完成了任务，随后又假装自己作弊，以此来满足指令要求。\n\n如果条件允许，建议前往 YouTube 观看带有批注的本期视频，以便跟随 Harbor Hub 的实时演示，直观查看 Alex 所拆解的任务。\n\n在我们录制本期节目之后，Alex 与其联合创始人 Ryan Marten 以及 Andy Konwinski 正式宣布了 Manifest 完成 6000 万美元种子轮融资的消息，并向所有人开放了 Harbor Hub。Alex 在采访中曾提到 Harbor 每周处理的 Token 吞吐量达到了 500 万亿级别；而到了正式发布时，他的预估值已经突破了 600 万亿。\n\n本期要点\n\n从 SWE-bench 上的单次模型调用与 diff，到 Terminal-Bench 上的一整台计算机环境\n\n如何并行运行数百个完全隔离的测试用例\n\n当评估中的“用户”变成另一个模型时，会发生什么变化？\n\nHarbor Hub 中数学任务的现场实操演示\n\n如何抓捕针对“作弊检查”本身进行作弊（Reward Hacking）的智能体\n\n将主观感受“这也太烂了”转化为下一个智能体可以遵循的评分细则（Rubric）\n\nXiangning Lin 对单项高质量评估任务 3,000 至 10,000 美元的成本估算\n\n当模型表现持续落后时，如何提前终止昂贵的评估任务\n\n每周 4 亿美元的 Token 开销到底衡量了什么，以及何时应该开始进行后训练（Post-training）\n\n感谢 Atlassian 对本期节目的赞助。在 Jira 中追踪你的编码智能体（Coding Agent）具体做了什么以及为什么这么做。\n\n利益声明 —— swyx 是 Manifest 的天使投资人。\n\n节目注释\n\nAlex Shaw (@alexgshaw)\n\nManifest 与 Harbor Hub 发布\n\nXiangning Lin 的 NeurIPS 参会感悟\n\nHarbor 官方文档\n\nHarbor Hub\n\n我们往期关于 Terminal-Bench 的节目\n\n章节导航\n\n00:00 Harbor 如何成为智能体评估的标准\n\n00:37 Manifest\n\n01:20 评估进阶 301（Evals 301）\n\n01:40 Atlassian 出品的 Jira\n\n02:33 Alex Shaw 介绍 Manifest\n\n03:43 Harbor 的爆发式增长\n\n04:24 从 SWE-bench 补丁到终端智能体\n\n06:46 深入 Harbor 任务内部机制\n\n11:08 为什么 Terminal-Bench 的难度持续攀升\n\n16:30 Harbor Hub 中的数学任务演示\n\n20:30 通过让智能体作弊来测试评分器\n\n26:00 将主观审美转化为写作评分细则\n\n31:00 各团队如何利用评估来构建软件\n\n34:36 在 Harbor Hub 中共享任务并对比运行结果\n\n39:39 什么是优秀的评估任务？\n\n42:59 无需穷举所有组合即可选出最优模型\n\n45:30 Manifest 的人才招聘方向\n\n49:00 创始团队的相识历程\n\n53:22 利益声明 —— swyx 投资了 Manifest\n\n54:14 录制时周处理 500 万亿 Token，发布时已突破 600 万亿以上\n\n55:13 何时应当进行后训练\n\n## 领先一步，洞悉前沿。\n\n新鲜的观点、独家深度报道与前沿思想碰撞，直达你的收件箱。",
+  "images": [
+    {
+      "id": 1,
+      "url": "https://i.ytimg.com/vi/RCHv_id4yJU/maxresdefault.jpg",
+      "alt": "",
+      "caption": ""
+    }
+  ],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:51:08.698Z"
+}

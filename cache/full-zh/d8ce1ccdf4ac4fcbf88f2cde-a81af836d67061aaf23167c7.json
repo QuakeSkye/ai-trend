@@ -1,0 +1,21 @@
+{
+  "url": "https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models",
+  "articleMdHash": "a81af836d67061aaf23167c7",
+  "translatedMd": "## Granite Docling V2：用于端到端文档转换的紧凑型视觉-语言模型\n\n[[IMG:1]]\n\n文档不仅仅包含文本。表格、公式、代码、列表、图片以及阅读它们的顺序都承载着意义，而大多数转换工具在处理过程中都会丢失其中的一部分。今天，IBM 的 Docling 团队正式发布 Granite Docling V2：包含两个小巧紧凑的开源模型，能够一步将任意页面转换为完整的结构化文档，并让每个元素各归其位。\n\nGranite Docling V2 是继 SmolDocling 和 Granite Docling 258M 之后的又一进阶之作。它保留了前代模型的核心优势——通过一个能够通读整页的小模型进行处理，同时在准确率上取得了巨大突破；全新的 500M 模型在速度上也超越了 Granite Docling 258M。\n\n- Granite Docling V2 2B：我们最精确的模型，在十项基准测试中均斩获最高准确率，并具备最佳的页面布局解析能力。它能够阅读密集页面、小号字体、复杂表格和公式，并能处理从科学论文、财务报告到表单、报纸和演示文稿（PPT）等各种各样的文档。\n\n- Granite Docling V2 500M：准确率紧随其后，在单张 H100 上的处理速度达到每秒 18.49 页。它仅在有需要的页面上（例如内容密集页面和小号字体）进行更深入的细致分析，从而在处理其他内容时保持极高的速度。专为大规模文档集的转换而打造。\n\nGranite Docling V2 在十项文档转换基准测试中树立了准确率与速度的新标杆（Pareto 前沿）：2B 模型准确率最高，而 500M 模型则以极高的速度提供了与之接近的准确率。\n\n[[IMG:2]]\n\n这两个模型都支持 DocLang，这是一种由 IBM、NVIDIA、Red Hat、ABBYY 和 HumanSignal 在 LF AI & Data 基金会旗下成立的工作组所开发的开放文档格式。每一个标题、段落、表格、公式和图片都会保留其类型、在页面上的位置以及在阅读顺序中的位次，因此没有任何内容会被简单粗暴地压平为纯文本。一份输出即可通过 Docling 轻松转换为 Markdown、HTML 或 JSON，随时可用于搜索、RAG 和 Agent。如果只需要页面的一部分？直接按需提取表格、公式或文本即可。\n\n需要更极致的速度？Granite Docling V2 2B Flash 和 500M Flash 能够在 IBM watsonx 的 Docling 以及 IBM watsonx Software 的 Docling 中以更快的速度提供同等水平的准确率。\n\n这两个模型均基于 Apache 2.0 许可证开源，并可在 Hugging Face Transformers、用于快速推理服务的 vLLM、适用于 Apple Silicon 的 MLX-VLM 以及 Docling 中运行。\n\n立即开始体验：在 Granite Docling V2 Playground 中亲自试用，在 Docling Benchmark Explorer 中查看它们的对比表现，并阅读技术报告以了解它们的构建细节。更多信息请访问 docling.ai。",
+  "images": [
+    {
+      "id": 1,
+      "url": "https://cdn-uploads.huggingface.co/production/uploads/63c64fdd77caf00391006211/ovpGAmfIvfg_7za3z1pD-.png",
+      "alt": "01_carved_landscape (1)",
+      "caption": "01_carved_landscape (1)"
+    },
+    {
+      "id": 2,
+      "url": "https://cdn-uploads.huggingface.co/production/uploads/63c64fdd77caf00391006211/ZN5wDWawhDn5YbCg0wqtB.png",
+      "alt": "teaser",
+      "caption": "teaser"
+    }
+  ],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:49:04.269Z"
+}

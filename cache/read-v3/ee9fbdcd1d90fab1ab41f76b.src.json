@@ -1,0 +1,10 @@
+{
+  "title": "Hacker News · gregwebs",
+  "text": "讨论背景（上级留言或标题）\nHow the Claude Code team thinks about verification\n评论作者 gregwebs\nAfter I created this skill for verification, it completely changed my level of trust with AI coding.https://github.com/gregwebs/skills-sdlc/blob/main/skills/ver...The implementation process that I am using also looks for verifications during planning and reviewing and makes sure they are completed. It does use a lot more time and AI spend than just asking AI to do something. I still do the latter for simple or noncritical changes. I had to switch to using DeepSeek as my workhorse to keep down my spend.https://github.com/gregwebs/skills-sdlc/blob/main/skills/imp...",
+  "images": [],
+  "articleMd": "讨论背景（上级留言或标题）\nHow the Claude Code team thinks about verification\n评论作者 gregwebs\nAfter I created this skill for verification, it completely changed my level of trust with AI coding.https://github.com/gregwebs/skills-sdlc/blob/main/skills/ver...The implementation process that I am using also looks for verifications during planning and reviewing and makes sure they are completed. It does use a lot more time and AI spend than just asking AI to do something. I still do the latter for simple or noncritical changes. I had to switch to using DeepSeek as my workhorse to keep down my spend.https://github.com/gregwebs/skills-sdlc/blob/main/skills/imp...",
+  "articleMdHash": "3a9db52062b60dc147a00fce",
+  "url": "https://news.ycombinator.com/item?id=50530611",
+  "hash": "3a9db52062b60dc147a00fce",
+  "at": "2026-12-16T02:43:33.688Z"
+}

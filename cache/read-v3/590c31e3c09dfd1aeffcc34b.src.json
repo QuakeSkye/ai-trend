@@ -1,0 +1,10 @@
+{
+  "title": "Hacker News · d-sanoj",
+  "text": "讨论背景（上级留言或标题）\nHow the Claude Code team thinks about verification\n评论作者 d-sanoj\nI had an agent write a feature and its tests, and the tests were green while the feature was wrong. The tests just agreed with the bugs sometimes.",
+  "images": [],
+  "articleMd": "讨论背景（上级留言或标题）\nHow the Claude Code team thinks about verification\n评论作者 d-sanoj\nI had an agent write a feature and its tests, and the tests were green while the feature was wrong. The tests just agreed with the bugs sometimes.",
+  "articleMdHash": "c84238562f3207450ba7ea27",
+  "url": "https://news.ycombinator.com/item?id=50537260",
+  "hash": "c84238562f3207450ba7ea27",
+  "at": "2026-12-16T02:43:33.638Z"
+}

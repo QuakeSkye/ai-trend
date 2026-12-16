@@ -293,6 +293,7 @@ export async function source(url, refresh = false, preserveLegacyText = false) {
   const existing = fs.existsSync(file) ? read(file) : null
   if (!refresh && existing && existing.articleMd) return existing
   let a
+  let fetchedBy = 'local-readability'
   const hn = url.match(/^https:\/\/news\.ycombinator\.com\/item\?id=(\d+)$/)
   if (hn) {
     const item = async (id) => JSON.parse(await get('https://hacker-news.firebaseio.com/v0/item/' + id + '.json'))
@@ -308,8 +309,33 @@ export async function source(url, refresh = false, preserveLegacyText = false) {
       images: [],
       articleMd: bodyText,
     }
+    fetchedBy = 'hn-api'
   } else {
-    a = extract(await get(url), url)
+    try {
+      a = extract(await get(url), url)
+    } catch (localErr) {
+      const secret = process.env.GEMINI_API_KEY || env.GEMINI_API_KEY
+      if (process.env.GEMINI_URL_CONTEXT_FALLBACK === '0' || !secret) {
+        throw localErr
+      }
+      try {
+        const {fetchUrlContext} = await import('./gemini.mjs')
+        const fb = await fetchUrlContext(url)
+        if (!fb.text || fb.text.length < 250 || /enable javascript to (run|continue)|sign in to continue reading|this post is for paid subscribers/i.test(fb.text)) {
+          throw Error('URL Context 正文受限')
+        }
+        a = {
+          title: fb.title || existing?.title || url,
+          text: fb.text,
+          images: [],
+          articleMd: fb.articleMd,
+        }
+        fetchedBy = 'gemini-url-context'
+      } catch (fbErr) {
+        const localReason = String(localErr.message || '').trim().split(/\r?\n/).filter(Boolean).pop() || '本地抓取失败'
+        throw Error(`${localReason}（url_context 兜底失败: ${fbErr.message}）`)
+      }
+    }
   }
 
   const text = preserveLegacyText && existing?.text ? existing.text : a.text
@@ -320,6 +346,7 @@ export async function source(url, refresh = false, preserveLegacyText = false) {
     images: a.images || [],
     articleMd: a.articleMd || a.text,
     articleMdHash: key(a.articleMd || a.text),
+    fetchedBy,
     url,
     hash,
     at: new Date().toISOString(),

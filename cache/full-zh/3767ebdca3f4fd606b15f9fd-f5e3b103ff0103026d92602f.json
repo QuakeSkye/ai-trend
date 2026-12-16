@@ -1,0 +1,8 @@
+{
+  "url": "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette",
+  "articleMdHash": "f5e3b103ff0103026d92602f",
+  "translatedMd": "为 Datasette 添加 GraphQL 支持，并使用 Datasette Agent 构建查询（Advent 第 11 天）。datasette-graphql 插件为 Datasette 增添了一个 GraphQL 端点，让你可以针对 SQLite 中的数据运行 GraphQL 查询。\n\n该插件的最新版本增加了对 Datasette Agent 的支持，因此你可以在构建 GraphQL 查询时获得 AI 的协助。\n\n该视频实战演示了 datasette-graphql 与 Datasette Agent 的协同工作，其中还展示了全新的 GPT-6.3 Astra 如何针对我不小心反规范化（denormalized）的鹈鹕（pelican）数据想出了一个极具创意的变通解决方案。",
+  "images": [],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:50:22.937Z"
+}

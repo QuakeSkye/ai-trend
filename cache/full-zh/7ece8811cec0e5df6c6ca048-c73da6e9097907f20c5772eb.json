@@ -1,0 +1,15 @@
+{
+  "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
+  "articleMdHash": "c73da6e9097907f20c5772eb",
+  "translatedMd": "## SynthID 检测工具迎来全新更新\n\n2026 年 12 月 10 日\n\nSynthID 检测工具（SynthID Detector）现已支持在检查上传的图像、视频和音频时，同时检测 C2PA 内容凭证（Content Credentials）以及来自 Google 及其合作伙伴（包括 OpenAI、NVIDIA、Kakao、Apple 和新合作伙伴 HeyGen）的肉眼不可见 SynthID 水印——让你在同一处即可获取更丰富的背景信息。今天，Google Cloud 还面向图像正式推出了 Verify AI API，将 C2PA 内容凭证与更广泛的 AI 图像检测功能整合到了单个 API 中。\n\n[[IMG:1]]",
+  "images": [
+    {
+      "id": 1,
+      "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/SynthID_Detector_-_Content_Crede.width-2000.format-webp.webp",
+      "alt": "SynthID Detector interface displaying both a verified SynthID watermark and C2PA Content Credentials for an uploaded image.",
+      "caption": "SynthID Detector interface displaying both a verified SynthID watermark and C2PA Content Credentials for an uploaded image."
+    }
+  ],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:44:48.067Z"
+}

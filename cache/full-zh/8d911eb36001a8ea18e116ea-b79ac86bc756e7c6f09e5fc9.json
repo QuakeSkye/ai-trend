@@ -1,0 +1,57 @@
+{
+  "url": "https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual",
+  "articleMdHash": "b79ac86bc756e7c6f09e5fc9",
+  "translatedMd": "## EVA-Bench 迈向多语言：英文跑分无法告诉你的真相\n\n包括 EVA-Bench 初版 [1] 在内，现存的大多数语音 Agent 基准测试均使用英语评估 Agent [2][3]。然而，企业级语音 Agent 经常需要为使用多种语言的呼叫者提供服务，而它们在这些语言中面临着在英语环境下从未出现过的挑战。例如：Agent 可能会将发音相同的字母与数字混淆；使用与其设定性别不符的动词形式；或是在呼叫者用印地语拼读时改动了英文产品名称。仅基于英语的评测绝不会让 Agent 面临此类场景，因此无法衡量语音 Agent 处理这些问题的能力。\n\n今天，我们将发布 EVA-Bench 的多语言扩展版本——EVA-Multilingual。该版本覆盖了 9 种语言（英语及其他 8 种语言）下的全部 213 个企业级场景。本文介绍了语音 Agent 所面临的特定语言挑战、我们在 EVA 数据和指标上为评估这些挑战所做的改动、暴露出的错误案例，以及六款语音 Agent 系统的评测结果。\n\n## 语音 Agent 面临的多语言挑战\n\n语音 Agent 面临的某些挑战是与语言无关的，例如调用正确的工具以及管理轮次交替（turn-taking）。然而，其他挑战则取决于所使用的语言，在纯英文评测中并不会显现。我们的多语言版本针对这些特定语言的挑战划分了三类场景：\n\n实体识别（Entity recognition）。字母、数字、日期和电话号码在每种语言中的发音各不相同，且部分发音存在重叠。例如在日语中，字母“Q”和数字“9”都可以读作“kyū”。呼叫者可能会使用其母语的字母名称拼读姓名，但该姓名可能以罗马化形式存储。Agent 必须将听到的内容准确转换为工具所预期的精确字符。\n\n语法一致性与正式程度（Grammatical agreement and formality）。许多语言会在动词形式中标记说话者的性别。若 Agent 的动词形式与其配置的角色人设相冲突，或在通话中途在阳性与阴性形式之间切换，在母语者听来会显得极不自然，并可能削弱呼叫者对服务的信任。在动词也会随受话人变位（如印地语）的语言中，同类错误可能导致呼叫者的性别被混淆。此外，许多语言还要求具备英语中无法表达的正式程度，例如法语中的 tu/vous（你/您）区分，或日语中的敬语（keigo）。在这两种情况下，Agent 即使能够正确完成任务，也可能会使用在母语者看来不正确或不恰当的形式。\n\n跨语言边界（Cross-language boundaries）。呼叫者在非英语语音中经常会夹杂英文产品名称和外来词。在印地语中，单句内混合英语和印地语（语码转换，code-switching）是标准用法，并非错误。企业后端通常以英文或罗马化形式存储数据。Agent 必须在口语和后端之间准确传递标识符而不发生篡改，在向呼叫者播报前翻译工具的输出，并区分通用的外来词与使用了错误语言的回复。\n\n## 将 EVA-Bench 扩展至真实的多语言环境\n\nEVA 的场景涵盖三个企业领域：航空客户服务（CSM）、医疗人力资源（HR）和 IT 服务管理（ITSM）。每场对话均从两组指标进行评分：准确性（EVA-A，整合了任务完成度、忠实度和语音保真度）与对话体验（EVA-X，涵盖对话推进度、简洁度和轮次交替）。关于该基准测试的完整细节，请参阅 EVA-Bench 论文及项目官方网站。\n\n本次发布涵盖了三个领域下的英语、欧洲法语、欧洲西班牙语、意大利语、德语、荷兰语、日语、韩语和印地语。为了评估上述特定语言的挑战，我们对 EVA 进行了两方面的扩展：场景数据本地化，并在评测指标中加入了语言感知型裁判指南。\n\n### 本地化数据\n\n每个场景均保留其原始任务和业务策略，因此测试结果仍可与英语进行对比。面向呼叫者的内容针对各语言环境进行了本地化：呼叫者姓名（采用母语文字，必要时提供罗马化形式）、电话号码、开场诉求与问候语。每个本地化数值均一致应用于用户模拟器的指令、工具数据库和预期结果中，确保每个场景在每种语言中均能以相同的方式解决。以下展示了航空场景针对法语和韩语进行本地化的示例：\n\n[[IMG:1]]\n\n### 语言感知型指标\n\n我们与受过专业训练的母语语言学家合作，为 EVA 的 LLM 裁判编写了针对具体语言的判定指南。依据该指南：\n\n- 语音保真度（Speech fidelity）接受字母、数字和时间的合法本地发音及读法。\n\n- 忠实度（Faithfulness）区分已被广泛接受的外来词与使用了错误语言的内容，检查 Agent 是否以配置的性别指代自身，并核验 Agent 是否解决了影响结果的歧义。\n\n- 简洁度（Conciseness）允许该语言通常使用的礼貌用语、敬语和句子长度，同时依然对不必要的重复进行扣分惩罚。\n\n- 对话推进度（Conversation progression）处理在某些语言中发音相同的数值（如发音相同的字母与数字，或书写方式不同的姓名），并在出现此类歧义本需请求澄清而 Agent 未做澄清时进行扣分。\n\n下表总结了各挑战类别的覆盖情况。\n\n[[IMG:2]]\n\n## 实践中特定语言的故障案例\n\n以下摘录均来自我们的评测运行记录。每个转录文本均展示原始语言并附带英文翻译，工具调用部分展示了预期参数以及 Agent 实际提交的内容。\n\n### 字母与数字同音字\n\n在一次日语 IT 支持对话中，呼叫者纠正了一个诊断代码，并明确指出了每个易混淆字符是字母还是数字，但尽管呼叫者指明了是字母，Agent 依然写入了数字，导致记录更新错误。\n\n[[IMG:3]]\n\n### 说话者性别一致性\n\n在一次法语设施服务对话中，Agent 配置为人设为女性的声音形象，但 Agent 却使用了阳性动词形式。\n\n[[IMG:4]]\n\n### 跨书写系统的拼读标识符\n\n呼叫者使用印地语字母名称拼读他们想要访问的应用程序名称（Datadog），但 Agent 在将印地语字母名称转换为拉丁字母字段时多添加了一个“I”，导致查询失败。本次交互中正常的印地语-英语混用（例如“Datadog”和“match”）不会被扣分，因为在印地语中进行针对英语的语码转换是十分常见的。\n\n[[IMG:5]]\n\n## 我们如何衡量多语言性能\n\n我们针对每个系统提出三个问题，并分别对应一套测量方法。\n\n- 系统在给定语言中的表现如何？ 我们报告每个系统和语言在三个领域等权情况下的 pass@1 及各项指标得分。置信区间是通过对每个领域内的场景进行 10,000 次重采样计算得出的 95% Bootstrap 置信区间。\n\n- 某种语言的性能与英语相比是否存在显著差异，是更好还是更差？ 我们报告其与英语的差值（Delta）：针对每个系统、语言和指标，计算在相同场景下的本地化得分减去英语得分，在各领域内取平均值后对各领域等权加权，并附带 95% 配对 Bootstrap 置信区间。显著性通过配对置换检验确定，在由 384 项测试（6 款系统 × 8 种语言 × 8 项指标）组成的检验族中，p 值采用 Holm–Bonferroni 方法进行多重比较校正。差值基于 0–100 的分值区间。\n\n- 系统在跨多种语言时的综合表现如何？ 我们报告在全部九种语言（含英语）中均完成评分的场景上计算的两项多语言得分。多语言 pass@1 是每个场景在九种语言下的 pass@1 平均值。多语言 pass^k 仅在场景于所有语言中均通过时才计为通过。两项得分的取值范围均为 0–1。\n\n## 评测结果\n\n我们在全部九种语言的全部 213 个场景中评估了六款系统：\n\n- 端到端语音模型（Speech-to-speech models）：Grok Voice 3.0、Gemini 3.8 Live、Gemini 3.8 Live Extended Thinking (Low)、GPT Realtime 2.1\n\n- 级联系统（Cascaded systems）：Cartesia Managed Agents（Ink-2 + GPT-5.5 + Sonic 3.6）以及 ElevenAgents（Scribe v2 Realtime + GPT-6.2-sol + Eleven Flash v2.5）\n\n所有系统在其他八种语言中的得分均低于英语。在系统和语言的平均维度上，EVA-A pass@1 比英语低 17 个百分点，EVA-X pass@1 低 11 个百分点。从与英语的平均配对差值来看，384 个配对差距中有 153 个显著低于零。这种下滑态势极不均衡，其中显现出四个典型规律。\n\n### 发现 1：英文榜单的排名无法延伸至所有语言\n\n在英语中领先的系统，在特定语言中可能会跌入中游。在日语中，英语准确性最高的两款系统 Cartesia Managed Agents（0.86）和 ElevenAgents（0.79）骤降至 0.32 和 0.26，落后于得分 0.50 的 Gemini 3.8 Live Extended Thinking (Low)。在韩语中，Cartesia Managed Agents 的体验分从第二跌至垫底，由 0.96 跌至 0.35。\n\n### 发现 2：某些语言的难度远高于其他语言\n\n相较于英语，系统在日语和韩语中的准确性挣扎最为剧烈：EVA-A pass@1 平均分别比英语低 35 和 26 个百分点，且六款系统在两门语言中的下滑幅度均达到了显著水平。德语与英语的表现最为接近（平均仅低 6 个百分点，仅一款系统表现出显著差异）。体验分在德语、法语和西班牙语中几乎没有波动：在这些语言中，没有系统的 EVA-X pass@1 显著低于其英语得分。而在韩语和印地语中，EVA-X pass@1 平均比英语低 29 和 18 个百分点，且两门语言中分别有五款系统的下滑达到显著水平。需要注意的是，这些平均值可能会掩盖系统之间的巨大差异。在韩语中，ElevenAgents 的 EVA-X pass@1 仅比英语低 4.2 个百分点，而 Cartesia Managed Agents 则低了 61.2 个百分点。对某个系统而言远比英语困难的语言，在另一个系统中却可能与英语表现十分接近。\n\n[[IMG:6]]\n\n### 发现 3：系统在不同指标上的表现存在差异化短板\n\n针对每项指标，我们计算了其在 48 个“系统–语言”配对中相较于英语的差值平均值。与其他指标相比，对话推进度（−9.0 点）、忠实度（−8.5 点）和任务完成度（−8.3 点）的平均差值最大。语音保真度（−4.0 点）和简洁度（−2.2 点）的平均差值较小（约为前者的一半或更低），但它们显著低于英语的发生频率却大体相当：在 48 个配对中分别有 20 个和 19 个显著偏低，相比之下，忠实度为 22 个，对话推进度为 18 个，任务完成度为 15 个。轮次交替的平均差值接近于零（−0.7 点）。\n\n[[IMG:7]]\n\n忠实度和任务完成度取决于特定语言细节处理的准确性。如果 Agent 将发音相同的字母写成数字、改动了拼读的名字或使用了错误的语言应答，就会导致任务失败或无法通过忠实度检查，如上述案例所示。对话推进度的下滑可能源于类似原因：当 Agent 持续听错某个标识符时，对话就会陷入反复确认或请求澄清的停滞状态。语音保真度在许多配对中出现了微幅下滑，这与语音合成系统在非英语语言中朗读字母、数字和其他标识符时可靠性较低的现象是一致的。由于 EVA-A pass@1 和 EVA-X pass@1 要求其对应的全部三项分项指标均通过，因此它们的下滑幅度可能比单项指标更大（分别下滑 −16.5 和 −10.6 点）。\n\n### 发现 4：没有系统能在所有语言中均保持高准确性\n\n即使是在英语中能通过绝大多数场景的系统，在全部九种语言中均能通过的场景也寥寥无几。在准确性方面，Cartesia Managed Agents 在英语中通过了 86% 的场景，但在每种语言中均能通过的比例仅有 7%，且没有任何系统在所有语言下的全通过率能超过 12%。在体验方面，ElevenAgents 是唯一跨语言表现稳定的系统，在全部九种语言中均通过了 71% 的场景；紧随其后的次优系统仅达到 23%。\n\n[[IMG:8]]\n\n多语言 pass@1 是对某个场景在 9 种语言下的 pass@1 取平均值，因此其表现介于两者之间。有关每个系统、每种语言和各项指标的完整评估结果（包含置信区间和显著性差异），请访问 EVA 官方网站查看。\n\n## 局限性\n\n- 系统范围。我们仅评估了一小部分语音 Agent 系统，因此测试结果仅代表这些特定系统，不能概括所有语音 Agent。\n\n- 语言覆盖范围。这 9 种语言遗漏了许多通用语言和特定语言类型，例如普通话等声调语言，以及阿拉伯语等从右向左书写的语言。\n\n- 本地化场景而非原生场景。每个场景均由英文原版改编而来，保持相同的任务和策略逻辑。这确保了结果的可比性，但无法体现特定地区或文化特有的工作流及服务期望。\n\n- 模拟呼叫者。呼叫者均由合成语音模拟。真实的呼叫者带有口音、方言、语言不流利（disfluency）以及各种复杂的背景环境，这些是模拟器无法完全复现的。\n\n- 裁判大模型的可靠性。尽管裁判指导规范参考了母语语言学家的意见，但 LLM 裁判在某些语言上的准确性可能仍低于英文。\n\n- 试验次数。由于资源限制，英文评测中每个场景运行三次试验，而本地化评测每个场景仅运行一次。\n\n## 扩展至更多语言\n\n本次发布涵盖了英语（en）、欧洲法语（fr）、欧洲西班牙语（es）、德语（de）、印地语（hi）、意大利语（it）、荷兰语（nl）、日语（ja）和韩语（ko），每种语言均涵盖全部三个业务领域。\n\n如果你的业务涉及这些语言之外的场景，EVA-Bench 提供了简单易用的工具链，方便添加更多语言和区域设置（locales）。通过生成脚本，可以自动生成本地化的呼叫者姓名和开场请求、翻译别名与问候语、注册新语言、为语音识别归一化（normalization）和用户模拟器创建初始配置文件，并生成适配特定语言的裁判指导规范。\n\n虽然这提供了一个基础起点，但仍建议由目标区域的母语人士对生成的数据和裁判规范进行人工审核。随后在运行评测时，只需选择兼容的用户模拟器声音和语音服务提供商即可。在进行大规模评测之前，应先完成数据库完整性测试并对样本对话进行人工抽检。完整的操作指南请参阅代码仓库中的语言扩展指南。\n\n## 核心结论\n\n- 英文榜单的排名在其他语言中并不通用。Cartesia Managed Agents 和 ElevenAgents 在英文准确率上处于领先地位，但在日语中却落后于 Gemini 3.8 Live Extended Thinking (Low)；此外，Cartesia Managed Agents 在韩语体验指标上的排名从第二跌至倒数第一。\n\n- 部分语言的评测难度显著更高。所有六个系统在日语和韩语中的准确率均出现大幅下滑，而德语的表现则最接近英语。德语、法语和西班牙语的体验指标几乎没有变化，但在韩语和印地语中则显著下降。\n\n- 系统在不同指标上的表现存在明显短板。对话推进度（Conversation progression）、忠实度（faithfulness）以及任务完成度（task completion）与英文相比差距最大。语音保真度（Speech fidelity）和简洁度（conciseness）的差距相对较小，但出现显著下降的频率大致相当；而轮次转换（turn taking）指标则几乎没有变化。\n\n- 没有任何一个系统能够在所有语言中都保持高准确率。没有系统能在全部 9 种语言中达到 12% 以上的场景准确率通过率。在体验指标方面，仅有 ElevenAgents 保持了稳定性，在全部 9 种语言中均取得了 71% 的通过率。\n\n## 未来工作\n\n接下来，我们将为 EVA-Bench 引入更具挑战性且更贴近真实的对话环境，包括呼叫者打断（interruption）和伴随反馈（back-channeling）等机制。\n\n## 参考文献\n\n- T. Bogavelli et al. “EVA-Bench: A New End-to-end Framework for Evaluating Voice Agents.” arXiv:2605.13841, 2026. https://arxiv.org/abs/2605.13841\n\n- G.-T. Lin, C. Chen, Z. Chen and H.-Y. Lee. “Full-Duplex-Bench-v3: Benchmarking Tool Use for Full-Duplex Voice Agents Under Real-World Disfluency.” arXiv:2604.04847, 2026. https://arxiv.org/abs/2604.04847\n\n- J. Meyer, S. Shayegan, R. Tambi, A. Khan, S. Kim, V. Shih, M. Jamei and A. Partovi. “VAmoS Bench: Voice Agent Simulation Bench.” arXiv:2607.27453, 2026. https://arxiv.org/abs/2607.27453",
+  "images": [
+    {
+      "id": 1,
+      "url": "https://cdn-uploads.huggingface.co/production/uploads/64e7ac350c47bf287ca307ef/EHO4iUm6k5jHBREzJoQKM.png",
+      "alt": "image",
+      "caption": "image"
+    },
+    {
+      "id": 2,
+      "url": "https://cdn-uploads.huggingface.co/production/uploads/64e7ac350c47bf287ca307ef/LfPaZvO1eFM0MeXd6MKKk.png",
+      "alt": "image",
+      "caption": "image"
+    },
+    {
+      "id": 3,
+      "url": "https://cdn-uploads.huggingface.co/production/uploads/64e7ac350c47bf287ca307ef/NgNwFI9wZm0I5mlQqoVsb.png",
+      "alt": "image",
+      "caption": "image"
+    },
+    {
+      "id": 4,
+      "url": "https://cdn-uploads.huggingface.co/production/uploads/64e7ac350c47bf287ca307ef/HWfqcBppjLGu6QWfM90dw.png",
+      "alt": "image",
+      "caption": "image"
+    },
+    {
+      "id": 5,
+      "url": "https://cdn-uploads.huggingface.co/production/uploads/64e7ac350c47bf287ca307ef/qlRmbqimwCBPAkUSGcNlT.png",
+      "alt": "image",
+      "caption": "image"
+    },
+    {
+      "id": 6,
+      "url": "https://cdn-uploads.huggingface.co/production/uploads/66d0b470cc4d59dba5c70879/ScAO8Xqqn38jo99dpPk5e.png",
+      "alt": "Tab 1 chart",
+      "caption": "Tab 1 chart"
+    },
+    {
+      "id": 7,
+      "url": "https://cdn-uploads.huggingface.co/production/uploads/64e7ac350c47bf287ca307ef/uUb6zewt3klgSyUQ1cTjZ.png",
+      "alt": "image",
+      "caption": "image"
+    },
+    {
+      "id": 8,
+      "url": "https://cdn-uploads.huggingface.co/production/uploads/64e7ac350c47bf287ca307ef/AwZpSwUuJ8_JxJV-GRDvE.png",
+      "alt": "image",
+      "caption": "image"
+    }
+  ],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:49:17.697Z"
+}

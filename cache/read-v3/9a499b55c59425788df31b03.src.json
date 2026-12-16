@@ -1,0 +1,10 @@
+{
+  "title": "Add GPT-6.3 Astra to the Codex model catalogs - #67276",
+  "text": "Add GPT-6.3 Astra to the Codex model catalogs\n## What changed\nMake gpt-6.3-astra the default in the bundled model catalog and give it top priority on Amazon Bedrock and Vertex AI. Include global and US cross-region profiles for Bedrock Runtime.\nAdvertise text, image, and audio input in the bundled catalog. Limit GPT-6.3 Astra to text and image on Bedrock and Vertex AI.\nFilter out Persistent reasoning on Bedrock and Vertex AI because both providers lack support for its disabled reasoning effort. Hide the unsupported Fast tier on Vertex AI.\n## Testing\nExtend coverage for Bedrock fallback and cross-region selection, Vertex AI requests using GPT-6.3 Astra, and provider-specific capability filtering. Update model picker snapshots for the new ordering and default.",
+  "images": [],
+  "articleMd": "Add GPT-6.3 Astra to the Codex model catalogs\n\n## What changed\n\n- Make gpt-6.3-astra the default in the bundled model catalog and give it top priority on Amazon Bedrock and Vertex AI. Include global and US cross-region profiles for Bedrock Runtime.\n\n- Advertise text, image, and audio input in the bundled catalog. Limit GPT-6.3 Astra to text and image on Bedrock and Vertex AI.\n\n- Filter out Persistent reasoning on Bedrock and Vertex AI because both providers lack support for its disabled reasoning effort. Hide the unsupported Fast tier on Vertex AI.\n\n## Testing\n\nExtend coverage for Bedrock fallback and cross-region selection, Vertex AI requests using GPT-6.3 Astra, and provider-specific capability filtering. Update model picker snapshots for the new ordering and default.",
+  "articleMdHash": "e5d6a7ea80b905f326ac7ae7",
+  "url": "https://github.com/openai/codex/pull/67276",
+  "hash": "ecab518046b4df192106146a",
+  "at": "2026-12-16T02:43:34.933Z"
+}

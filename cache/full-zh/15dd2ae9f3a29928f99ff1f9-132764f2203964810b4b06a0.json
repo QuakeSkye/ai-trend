@@ -1,0 +1,15 @@
+{
+  "url": "https://nu-mcp.nubank.com.br/?lang=en",
+  "articleMdHash": "132764f2203964810b4b06a0",
+  "translatedMd": "Nubank 面向 AI 代理服务\n\n## 让您的 AI 安全发起 Pix 转账\n\n将您的 AI 连接至 Nubank，以便支付和管理财务，同时享有始终如一的安全保障与自主权。\n\n了解使用方法\n\n通过在 App 中授权连接，您可以借助 AI 查询账户及信用卡信息，并直接发起付款。\n\n查询您的账户与信用卡\n\n## 您提出疑问，AI 分析您的财务状况。\n\n10 月份我在哪里花费最多？\n\n您开销最大的领域是超市和餐厅。\n\n超市 R$ 850\n\n餐厅 R$ 420\n\n收到 Ana 的 Pix 转账了吗？\n\nAna 的 Pix 转账已于今天 15:40 到账。\n\nR$ 350\n\n发起支付\n\n## 您做选择，AI 准备付款，您在 Nubank App 中审批。\n\n帮我找一款 250 雷亚尔以内的无线耳机\n\n在 Aurora Áudio 找到一款，在您的额度范围内。\n\n购买金额：R$ 249.90\n\n01\n\n一切都始于您与 AI 现有的对话。\n\nNubank · 刚刚\n\n您的购物 AI 申请了一笔向 Aurora Áudio 支付 R$ 249.90 的授权\n\n02\n\n支付请求同步至 Nu App。您可以确认收款方以及将要支付的金额。\n\n[[IMG:1]]\n\n您已批准此笔支付\n\n03\n\n您输入密码确认，随后 AI 完成购买流程。\n\n## 由您设定额度，并逐笔审批交易\n\nR$ 750\n\n单日限额\n\nR$ 530\n\n单笔限额\n\n设定您的 AI 每笔支付及每天可申请的最高金额。处于额度之内并不能替代您的手动审批。\n\n## 一切在 App 中清晰可见\n\nAurora Áudio\n\nR$ 249.90\n\n2026年10月15日 星期四，10:27 BRT\n\n通过 AI 发送\n\n端到端交易代码 (E2E)\n\nE18236120202610221430s8f3k2m9x1a\n\n在 Nubank App 中，随时追踪 AI 的操作动态及每笔支付的详细信息。\n\n即将在巴西上线\n\n## 用您的 AI 管理财务并完成支付\n\n加入等待名单\n\n仅面向巴西境内的 Nubank 客户。访问权限取决于服务可用性。\n\n## 常见问题\n\n这是将您的 AI 连接到 Nubank 的方式，用于查询账户和信用卡信息并启动支付。您可以通过 App 授权连接，并对每笔支付进行审批。\n\n不能。AI 仅负责准备支付请求。每笔支付都会推送至 Nu App，且只有在获得您的批准后才会实际执行。即使金额在限额之内，也不能跳过此审批步骤。\n\n经您授权后，余额、交易记录以及信用卡数据可与您接入的 AI 共享。您可以随时通过 Nubank App 终止此连接。所有支付依然必须依赖您的手动审批。\n\n可以。在连接 AI 时，您可以设定单笔支付和单日最高限额，并能随时直接在 App 内进行修改。\n\n不会。访问密钥保存在您连接的 AI 工具端，而非 Nubank。如果您发现任何异常，可以随时通过 App 立即终止连接。\n\n不能。目前它仅支持在线上商店通过 Pix 支付购物款项。它无法向个人进行 Pix 转账，无法使用信用卡支付，也不能申请贷款。\n\n是的。该服务面向巴西境内的 Nubank 个人客户开放，且必须由您本人在 App 内对 AI 进行授权。\n\n支持任何兼容开放 MCP 标准的 AI。包括 ChatGPT、Claude 和 Grok Bot。其他工具可能需要额外的配置步骤。\n\n不需要，连接 AI 完全免费。\n\n可以。访问权限由您在 Nubank App 中授权，并且可以随时撤销。\n\n您可以直接在 App 内发起争议申诉，处理流程与任何常规 Pix 交易一致。\n\n即将在巴西推出。请在 Nubank App 内加入等待名单。开放使用将视服务部署情况而定。\n\n在 ChatGPT 设置中将 Nubank 添加为插件（Plugin），或者点击“复制提示词”并粘贴到对话中。该插件仅在您位于巴西境内时可用。如果您在巴西境外，请使用 URL `https://mcp.nubank.com.br/mcp` 将 Nubank 添加为自定义 MCP 服务器。\n\n1. 在 Claude Desktop 或电脑浏览器端，打开侧边栏的 Plugins。点击“添加”并选择“添加自定义连接器（Add custom connector）”。无需在过滤列表中搜索 Nubank。\n\n2. 将 `https://mcp.nubank.com.br/mcp` 粘贴至服务器 URL（Server URL）中。如果 Claude 要求输入名称，填写 Nubank。点击“继续（Continue）”。\n\n3. 若弹出二维码，使用手机摄像头扫描。在 Nubank App 中确认相关权限，若同意授权连接，返回 Claude 即可。\n\n完成连接后，您也可以在 iOS 或 Android 版 Claude App 中使用同一账号调用 Nubank。如果需要连接帮助，请点击“复制提示词”并将文本粘贴至与 Claude 的对话中。\n\n在与 Instinct 的对话中，只需指示其连接至您的 Nubank 账户。随后按照提示说明完成连接操作。\n\n点击“复制提示词”并粘贴给您的 AI。它将指导您一步步连接至 Nubank 的 MCP 服务。",
+  "images": [
+    {
+      "id": 1,
+      "url": "https://nu-mcp.nubank.com.br/assets/illustrations/well-done-rect.webp",
+      "alt": "",
+      "caption": ""
+    }
+  ],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:50:34.291Z"
+}

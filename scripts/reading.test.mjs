@@ -58,3 +58,11 @@ assert(secCheck.includes('<img src="https://ok.example/a.png"') && !secCheck.inc
 assert(secCheck.includes('class="fig-zoom-btn"') && !/<a[^>]*>\s*<img\b/i.test(secCheck), '文章配图应使用页内放大按钮，不应被 <a> 链接包裹')
 assert(html.includes('id="imgLightbox"') && html.includes('function openLightbox('), '阅读器应包含页内图片灯箱预览组件')
 console.log('PASS Markdown / auto-loaded figures / full translation / archive / lightbox · withFull=' + withFull.length)
+
+import {splitMarkdownChunks} from './translate-full.mjs'
+import {fetchUrlContext} from './gemini.mjs'
+assert.equal(typeof fetchUrlContext, 'function', 'gemini.mjs 应导出 fetchUrlContext')
+assert.equal(splitMarkdownChunks('a\n\n'.repeat(5000)).length, 1, '25KB 级长文应默认单次调用不分块')
+const wf = fs.readFileSync(path.join(base, '.github', 'workflows', 'ai-study-pipeline.yml'), 'utf8')
+assert(wf.includes('GEMINI_API_KEY') && wf.includes('scripts/run-pipeline.mjs'), 'GitHub Actions 工作流应配置完整')
+console.log('PASS 65K single-shot chunking / url_context export / GitHub Actions workflow')

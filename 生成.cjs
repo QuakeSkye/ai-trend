@@ -133,7 +133,7 @@ require('./归档.cjs')(all, questions, now);
 
 fs.writeFileSync(path.join(__dirname, '开始学习.html'), html, 'utf8');
 
-if(fs.existsSync(path.join(__dirname,'仅本地预览'))){
+if(fs.existsSync(path.join(__dirname,'仅本地预览')) && process.env.AI_STUDY_FORCE_DIST !== '1'){
  console.log('仅本地预览，保留原 Cloudflare 产物');
  process.exit(0);
 }

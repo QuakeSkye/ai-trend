@@ -15,7 +15,7 @@ function isMostlyChinese(text) {
   return cjk > latin * 1.1 && cjk > 80
 }
 
-export function splitMarkdownChunks(md, maxChars = 12000) {
+export function splitMarkdownChunks(md, maxChars = 48000) {
   const clean = String(md || '').trim()
   if (!clean) return []
   if (clean.length <= maxChars) return [clean]
@@ -158,13 +158,20 @@ export async function translateArticle(r) {
     return {status: 'translated', file: outFile, data: obj}
   }
 
-  const chunks = splitMarkdownChunks(articleMd, 12000)
-  const outParts = []
+  const chunks = splitMarkdownChunks(articleMd, 48000)
+  const outParts = new Array(chunks.length)
   let usedModel = model
-  for (let i = 0; i < chunks.length; i++) {
-    const res = await translateChunkWithRetry(chunks[i], r.title || doc.title, i + 1, chunks.length)
-    outParts.push(res.text)
+  if (chunks.length === 1) {
+    const res = await translateChunkWithRetry(chunks[0], r.title || doc.title, 1, 1)
+    outParts[0] = res.text
     usedModel = res.model
+  } else {
+    const indices = chunks.map((_, idx) => idx)
+    await pool(indices, Math.min(3, chunks.length), async (i) => {
+      const res = await translateChunkWithRetry(chunks[i], r.title || doc.title, i + 1, chunks.length)
+      outParts[i] = res.text
+      usedModel = res.model
+    })
   }
   const translatedMd = ensureImageMarkers(articleMd, outParts.join('\n\n'))
   const obj = {
@@ -184,9 +191,11 @@ export async function main() {
   const limitIdx = args.indexOf('--limit')
   const limit = limitIdx >= 0 ? Math.max(1, Number(args[limitIdx + 1]) || 1) : Infinity
   const concIdx = args.indexOf('--concurrency')
-  const concurrency = concIdx >= 0 ? Math.max(1, Math.min(8, Number(args[concIdx + 1]) || 4)) : 5
+  const concurrency = concIdx >= 0 ? Math.max(1, Math.min(8, Number(args[concIdx + 1]) || 4)) : 6
+  const idIdx = args.indexOf('--id')
+  const onlyId = idIdx >= 0 ? args[idIdx + 1] : ''
 
-  const allItems = files().flatMap(read)
+  const allItems = files().flatMap(read).filter((r) => !onlyId || r.id === onlyId)
   let translated = 0
   let cached = 0
   let failed = 0

@@ -1,0 +1,8 @@
+{
+  "url": "https://news.ycombinator.com/item?id=50530611",
+  "articleMdHash": "3a9db52062b60dc147a00fce",
+  "translatedMd": "讨论背景（上级留言或标题）\nClaude Code 团队如何看待代码验证（verification）\n\n评论作者 gregwebs\n在我创建了这个用于验证的技能（skill）之后，它彻底改变了我对 AI 编程的信任程度。https://github.com/gregwebs/skills-sdlc/blob/main/skills/ver...我所采用的实现流程还会在规划和评审阶段关注验证环节，并确保它们切实完成。相比于直接让 AI 去做某件事，这种方式确实会消耗多得多的时间和 AI 调用开销。对于简单或非关键的变更，我依然会采用后一种方式。为了压低成本，我不得不切换到以 DeepSeek 作为主力模型。https://github.com/gregwebs/skills-sdlc/blob/main/skills/imp...",
+  "images": [],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:48:32.239Z"
+}

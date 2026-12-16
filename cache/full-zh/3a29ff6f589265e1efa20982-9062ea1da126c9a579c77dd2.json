@@ -1,0 +1,27 @@
+{
+  "url": "https://openai.com/business/customer-stories/coderabbit-design-production-codex/",
+  "articleMdHash": "9062ea1da126c9a579c77dd2",
+  "translatedMd": "2026 年 12 月 14 日\n\n## 在 CodeRabbit，设计师借助 Codex 将创意直接转化为软件\n\n从她的第一个 Pull Request 到深得用户喜爱的小动画，Isabella Wang 借助 Codex 将自己的设计一路推向了生产环境。\n\n20\n\n分钟，使用 Codex 完成最终的 ASCII 动画制作\n\n1\n\n天，使用 Codex 在 CodeRabbit 上线了她的第一个生产环境变更\n\nCodeRabbit⁠（在新窗口中打开）致力于帮助开发者审查代码、理解代码变更，并识别缺陷与安全隐患，包括 AI 生成代码中的问题。产品设计师 Isabella Wang 负责塑造这款应用以及开发者与之交互的代码审查评论体验。\n\n在加入 CodeRabbit 之前，Isabella 的设计流程始于在 Figma 或 Photoshop 中制作设计稿，终于等待工程师将其实现。哪怕是上线后的微小调整，也意味着又一次跨团队交接。\n\n而在 CodeRabbit，Isabella 使用 Codex⁠ 能够将自己的设计直接端到端交付给客户。她可以自行创建可运行的预览版本、持续优化细节、发起 Pull Request，并亲自将变更发布上线。\n\n> “现在，我可以自己构思创意，亲手把它做出来，然后从头到尾把它完全实现落地。”\n\n## 入职第一天，就用 Codex 上线设计\n\n在 Isabella 入职 CodeRabbit 的第一天，她的任务就是将某些内容发布到生产环境。习惯了围绕工程交接展开的设计工作流程，她当时十分紧张。她打开 Codex 问道：“嗨，我该怎么提一个 PR 呢？”到了当天傍晚，她就提交了自己的第一个 Pull Request（PR）并成功上线。\n\n这种体验逐渐演变为了日常习惯。Isabella 通常先在 Figma 中做设计，然后将其导入 Codex 生成可以交互的实时预览，并在此基础上添加批注与修改。随后，她借助 Codex 的协助将最终结果转化为 PR 并推向生产环境。\n\n## 一个下午，让小兔子活灵活现\n\nCodeRabbit 当时正在重构其代码审查评论界面，力求让内容更精简、更易于采取行动。团队增加了自定义图标、可交互元素以及能够浮现相关信息的链接。Isabella 还开始尝试制作一个加载动画，旨在为产品体验注入更多个性。\n\n她为 Codex 提供创意方向，探索了 3D、2D 以及像素风格等多种方案。Codex 则不断生成草案供她评审和调整。在探索了大约 30 个方向后，她最终敲定了一个 ASCII 字符动画：一只由文本字符组成的小兔子蹦蹦跳跳地跑向胡萝卜，咬上一口，然后循环往复。\n\n> “看到它的那一瞬间，我的心就被俘获了。”\n\n一位同事提供了一个新的胡萝卜素材，她将其导入 Codex 替换掉了之前的版本。随后，她继续在 Codex 中进行指导并完善这段动画。\n\n凭借美术背景和手工制作逐帧动画的经验，Isabella 深知每一帧需要耗费多少精力。小兔子需要奔跑、展现表情、啃咬胡萝卜，并且还要掉头往回跑。仅仅把图像翻转是行不通的：在返回路径上，部分文本字符必须相应改变。\n\nIsabella 估计，探索艺术方向和制作整个动画大约花了 2 个小时，其中最终的 ASCII 版本仅耗时约 20 分钟。她说，如果是纯手工逐帧绘制，至少需要花费一周甚至更久。\n\n> “能用 Codex 在一个下午搞定这一切，至今仍让我觉得不可思议。我真不敢相信它竟然真的做成了，而且直到今天，它依然是我最喜欢的项目。”\n\n## 取悦全球各地的用户\n\nIsabella 设计的小兔子动画还必须兼容 GitHub 环境，因为开发者正是在那里查看 CodeRabbit 的审查意见的。该动画最终以 GIF 格式内嵌于 GitHub Markdown 中进行交付，而 Markdown 在颜色、文本样式和下拉菜单方面的局限性，反过来也塑造了整个界面重构的大方向。\n\nIsabella 描述了她如何检查动画的渲染效果、测试在不同速度下的播放状态，以及在小屏幕设备上的显示效果。团队还格外关注周边的文字与样式，以确保加载体验能给用户带来安心感。\n\nIsabella 表示，团队在每个 Pull Request 上都会使用 CodeRabbit 自家的代码审查工具，而且她非常依赖其 Autofix（自动修复）功能来帮助解决问题，从而顺利推进 PR 的合并。Codex 帮她创建并实现了动画，而 CodeRabbit 则帮她审查了代码变更。\n\n小兔子动画上线并触达用户后，她在社交媒体上看到了热烈的反响，其中还包括来自日本用户的评论。对 Isabella 而言，这些反馈证明她希望为 CodeRabbit 产品注入的个性化特质，已经真正传达给了用户。\n\n## 借助 Codex，全程掌控自己的创意\n\n现在，当设计进入代码仓库后若还需要调整，Isabella 可以自行修改，而无需再拜托工程师移动某个组件。CodeRabbit 的团队文化赋予了她追求创意的空间，而 Codex 则帮助她将这些创意付诸实践。\n\n对 Isabella 来说，Codex 已经融入了她的全部流程。“想要确切指出 Codex 究竟如何改变了工作流几乎是不可能的，因为现在 Codex 本身就是工作流，”她说道。\n\n当 Isabella 回顾使用 Codex 之前的日子，前后的差距令人震撼：\n\n> “速度快了太多。所有事情的运转速度都比以前提升了一百倍。这真的就像开启了一个全新的世界。”\n\n## OpenAI <3 初创企业\n\n## 获取 OpenAI 企业动态更新\n\n产品更新、实用指南、近期活动等精彩内容。\n\n## 继续阅读\n\n[[IMG:1]]\n\n初创企业 2026 年 11 月 9 日\n\n[[IMG:2]]\n\n2026 年 5 月 29 日\n\n[[IMG:3]]\n\n2026 年 11 月 12 日",
+  "images": [
+    {
+      "id": 1,
+      "url": "https://images.ctfassets.net/kftzwdyauwt9/1YFM9mFKP6ZzABichElFUi/9a6569f02f982f80d80941019f522a99/coderabbit-art-card-1080x1080.png?w=3840&q=90&fm=webp",
+      "alt": "CodeRabbit — Indigo texture art card",
+      "caption": "CodeRabbit — Indigo texture art card"
+    },
+    {
+      "id": 2,
+      "url": "https://images.ctfassets.net/kftzwdyauwt9/7hFHaiuRbzcpJRR9SP9ojI/7ea7e178330cd87d5cd1b00891151ed5/oai_braintrust_1x1.png?w=3840&q=90&fm=webp",
+      "alt": "Braintrust customer story art card 1x1",
+      "caption": "Braintrust customer story art card 1x1"
+    },
+    {
+      "id": 3,
+      "url": "https://images.ctfassets.net/kftzwdyauwt9/5B8tYqcVtztQ9PNAvMLPLO/8f2fc1472cb497b2d2b8ff82c0c1eeba/Gondola-Option-A-Art-Card-1080x1080.png?w=3840&q=90&fm=webp",
+      "alt": "Gondola — art card and hero",
+      "caption": "Gondola — art card and hero"
+    }
+  ],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:43:57.841Z"
+}

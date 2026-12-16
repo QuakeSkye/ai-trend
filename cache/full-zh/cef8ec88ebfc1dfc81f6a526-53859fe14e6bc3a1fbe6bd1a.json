@@ -1,0 +1,15 @@
+{
+  "url": "https://academy.openai.com/public/clubs/higher-education-05x4z/blogs/turn-files-into-decision-ready-insight-2026-05-19",
+  "articleMdHash": "53859fe14e6bc3a1fbe6bd1a",
+  "translatedMd": "## 将文件转化为可用于决策的深度洞察\n\n[[IMG:1]]\n\n## 利用上传的文件，跳出文档和电子表格的局限，提炼出管理层可直接采用的规律、风险与行动方案。\n\n## 适合在提示词中结合使用文件的场景：\n\n- 当你需要总结一份报告、政策草案或会议资料包时。\n\n- 当你需要分析一份 CSV 或电子表格，并阐释其潜在影响时。\n\n- 当你需要从杂乱的源材料中提炼出一份可直接汇报给内阁或主管的摘要时。\n\n## 试试这个提示词\n\n| 分析上传的招生数据集。请执行以下操作：1. 找出从申请、录取到缴纳押金整个漏斗转化过程中最大的五项变化，并对其进行量化。2. 按学生类型和项目细分报到率（yield）。如果某项结论缺乏统计学依据支撑，请直接说明。3. 突出标出本周期的早期预警指标。4. 撰写一篇字数不超过 250 字、适合直接向内阁汇报的叙述性说明，解释发生了哪些变化以及为何这些变化至关重要。5. 创建一个包含两列的表格：待验证的假设（Hypotheses to Validate）和下一步我们应提取的数据（Data We Should Pull Next）。 |\n| --- |\n\n## 优秀范例所呈现的效果\n\n- 招生团队能够基于报到率数据，直接推导出可行的干预方案\n\n- 学生事务团队能够基于参与度数据，快速确定外展服务的优先事项\n\n- 人力资源团队能够基于招聘漏斗数据，准确定位流程瓶颈\n\n- 财务团队能够基于差异报告，迅速形成可供决策的权衡取舍方案\n\n## 优化你的提示词\n\n- 要求提供一段简短的叙述性说明，并附带包含行动项、负责人以及时间节点的表格。\n\n- 明确告知哪些细分维度最为关键，例如项目、地理区域或学生类型。\n\n- 要求将有数据支撑的明确结论与工作假设区分开来。\n\n## 负责任地使用\n\n## 下一步尝试\n\n## 相关内容",
+  "images": [
+    {
+      "id": 1,
+      "url": "https://cdn.gradual.com/images/https://d2xo500swnpgl1.cloudfront.net/uploads/oaiacademy/slide-10-turn-files-into-decision-ready-insight-35571104-4cf7-4959-9bf2-8b790b7436b2-1779219939908.jpeg?fit=scale-down&width=1200",
+      "alt": "Turn Files Into Decision-Ready Insight",
+      "caption": "Turn Files Into Decision-Ready Insight"
+    }
+  ],
+  "model": "gemini-3.8-flash",
+  "at": "2026-12-16T02:44:23.428Z"
+}

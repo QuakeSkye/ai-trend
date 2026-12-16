@@ -122,6 +122,8 @@ const nb = fs.readFileSync(path.join(base,'scripts','notebook.js'),'utf8')
 assert(nb.includes("http://127.0.0.1:11434/api/chat") && !/gemini|generativelanguage|localStorage\./i.test(nb))
 assert(!/fetch\(['"]https:/.test(nb))
 assert(publicDist.includes('translate="no"') && publicDist.includes('content="notranslate"'), '公开页应禁止翻译插件误触发')
+assert.equal((publicDist.split('</style>')[0].match(/data:image\/jpeg;base64,/g)||[]).length,2)
+assert(publicDist.includes('id="themeSwitch"') && !publicDist.includes('/*HOME_STYLE*/'))
 const published = JSON.parse(publicDist.match(/const NEWS = (.*);\r?\nconst BUILD_STAMP = /)[1])
 assert.deepEqual(published.map(r=>r.id), rows.map(r=>r.id))
 assert(published.every(r=>!r.reading?.by))
@@ -140,6 +142,14 @@ for(const page of [html,publicDist]) {
   for(const label of ['结构化中文精读','原文配图已按原位自动加载','中文全文翻译','reading?.by']) assert(!template.includes(label),label)
 }
 console.log('PASS published articles',published.length,'full text',published.filter(r=>r.fullHtml).length)
+// Scan all rendered markup and code. First verify, then remove the two known
+// JPEG payloads: random base64 triples such as Q01 are not question IDs.
+let publicMarkup=publicDist
+for(const image of ['glass.jpg','fiber.jpg']){
+  const uri='data:image/jpeg;base64,'+fs.readFileSync(path.join(base,'assets','home',image)).toString('base64')
+  assert(publicMarkup.includes(uri))
+  publicMarkup=publicMarkup.replace(uri,'')
+}
 for (const forbidden of [
   '面试题库',
   '今日刷题',
@@ -160,7 +170,7 @@ for (const forbidden of [
   '记一笔',
   'Q01',
 ]) {
-  assert(!publicDist.includes(forbidden), `公开静态产物零泄漏检查失败，发现敏感标识: ${forbidden}`)
+  assert(!publicMarkup.includes(forbidden), `公开静态产物零泄漏检查失败，发现敏感标识: ${forbidden}`)
 }
 assert(html.includes('translate="no"') && !html.includes('authModal'), '完整工作台应移除口令弹窗并禁止翻译插件误触发')
 console.log('PASS Zero-leak public/private split audit on cloudflare/dist/index.html')

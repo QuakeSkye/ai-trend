@@ -66,9 +66,7 @@ a{text-decoration:none}
 .lead p{margin:18px 0;line-height:1.7}
 .lead .actions{margin-top:24px;gap:6px}
 @container(min-width:851px) and (max-width:1000px){.lead .actions .open-reading svg{display:none}.lead .actions a{width:36px;padding:0;gap:0;font-size:0}}
-.art{overflow:hidden;position:relative;background:#c3d7f5}
-.art svg{position:absolute;inset:0;height:100%;width:100%;transition:transform .65s cubic-bezier(.2,.7,.4,1)}
-.art:hover svg{transform:scale(1.035)}
+.art{overflow:hidden;position:relative}
 footer{font-size:13px;color:var(--muted);margin-top:28px;display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
 footer #sourceMenu{flex:1}
 #sources{display:flex;gap:6px 15px;flex-wrap:wrap;padding:14px 0}
@@ -208,6 +206,7 @@ body.lock-reading #reader{inset:0;width:100%;height:100%;height:100dvh;border:no
 .lb-cap{flex:none;padding:10px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(12,22,40,.92);border-top:1px solid rgba(255,255,255,.12);font-size:13px;line-height:1.55;color:#e7eefc;text-align:center}
 .lb-cap:empty{display:none}
 
+/*HOME_STYLE*/
 </style>
 </head>
 <body>
@@ -215,6 +214,11 @@ body.lock-reading #reader{inset:0;width:100%;height:100%;height:100dvh;border:no
   <nav class="main-nav" aria-label="主导航">
     <h1 class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 0 32 8 16 16 0 8ZM0 16l5-2.5L16 19l11-5.5 5 2.5-16 8ZM0 24l5-2.5L16 27l11-5.5 5 2.5-16 8Z"/></svg>AI 前沿观察</h1>
     <div id="routes"></div>
+    <button id="themeSwitch" aria-label="切换夜航模式" aria-pressed="false" title="切换夜航模式">
+      <svg class="night" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14A9 9 0 1 1 10 3.5 8 8 0 0 0 20.5 14Z"/></svg>
+      <svg class="day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg>
+      <span>夜航</span>
+    </button>
     <button id="backTop" type="button" aria-label="回到顶部" hidden>↑</button>
   </nav>
   <div id="warn" role="alert"></div>
@@ -256,6 +260,25 @@ const ROUTES = ['工程实践', '前沿视野'];
 const NEWS_BY_ID = new Map(NEWS.map((r) => [r.id, r]));
 
 const q = (s) => document.querySelector(s);
+const themeKey='ai-reader-appearance';
+function setTheme(theme){
+  document.documentElement.dataset.theme=theme;
+  const night=theme==='night';
+  const label=night?'冰晶':'夜航';
+  const toggle=q('#themeSwitch');
+  toggle.querySelector('span').textContent=label;
+  toggle.title='切换到'+label;
+  toggle.setAttribute('aria-label',toggle.title);
+  toggle.setAttribute('aria-pressed',String(night));
+}
+let initial='day';
+try{if(localStorage.getItem(themeKey)==='night')initial='night'}catch{}
+setTheme(initial);
+q('#themeSwitch').onclick=()=>{
+  const theme=document.documentElement.dataset.theme==='night'?'day':'night';
+  setTheme(theme);
+  try{localStorage.setItem(themeKey,theme)}catch{}
+};
 function renderArticleContent(host, r, tab = 'digest') {
   if (tab === 'full') {
     if (r.fullHtml) {
@@ -560,8 +583,15 @@ function renderNewsListOnly(lane, today) {
     list.append(empty);
     return;
   }
+  const home = !newsMode && !term && !newsFilters.cat && !newsFilters.level;
+  const edition = make('section','','edition');
+  edition.setAttribute('aria-label','更多精选');
+  const compactCount = home && rows.length >= 3 ? 2 : 0;
   for (const [i,r] of rows.entries()) {
-    const lead = !i && !newsMode && !term && !newsFilters.cat && !newsFilters.level;
+    const lead = home && i === 0;
+    const compact = i > 0 && i <= compactCount;
+    if(compact && i===1)list.append(edition);
+    if(home && i===compactCount+1)list.append(make('h2','更多文章','feed-heading'));
     const card = make('article', '', lead ? 'card lead' : 'card');
     card.id = r.id;
     const copy = make('div', '', 'copy');
@@ -582,16 +612,18 @@ function renderNewsListOnly(lane, today) {
     save.setAttribute('aria-pressed',String(newsMode === 1));
     actions.append(save);
     actions.append(articleIconButton(newsMode === 2 ? '恢复' : '移除','remove',newsMode === 2 ? 'restore' : 'trash',()=>changeNewsState(r.id,newsMode === 2 ? 0 : 2)));
-    copy.append(heading,make('p',r.body),actions);
+    copy.append(heading);
+    if(!compact)copy.append(make('p',r.body));
+    copy.append(actions);
     card.append(copy);
     if (lead) {
       const art = readingButton(r,'','精读');
       art.classList.add('art');
       art.setAttribute('aria-label',r.title);
-      art.innerHTML = cover(lane);
+      art.setAttribute('tabindex','-1');
       card.append(art);
     }
-    list.append(card);
+    (compact ? edition : list).append(card);
   }
 }
 
@@ -601,38 +633,6 @@ function externalLink(label,url) {
   link.target='_blank';
   link.rel='noopener noreferrer';
   return link;
-}
-
-// A stack of etched glass planes, drawn locally so the cover also works offline.
-function cover(lane) {
-  const warm = lane === 'horizon';
-  const [sky,light,mid,deep] = warm
-    ? ['#ffddbd','#fffbdb','#ff8364','#7e1649']
-    : ['#bacfee','#e9fbff','#518dff','#081c74'];
-  const planes = Array.from({length:14},(_,i)=>{
-    const angle = (i-6)*3.8;
-    const y = 379-i*20;
-    return `<g transform="translate(250 ${y}) scale(1 .54) rotate(${angle+45})">
-      <rect x="-153" y="-153" width="306" height="306" rx="30" fill="url(#edge)" transform="translate(6 6)" stroke="${light}" stroke-width="1"/>
-      <rect x="-153" y="-153" width="306" height="306" rx="30" fill="url(#glass)" stroke="${light}" stroke-width="2" />
-      <rect x="-140" y="-140" width="280" height="280" rx="22" fill="none" stroke="white" opacity=".48"/>
-    </g>`;
-  }).join('');
-  return `<svg viewBox="0 0 500 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="sky" x2=".8" y2="1"><stop stop-color="${sky}"/><stop offset=".52" stop-color="${light}"/><stop offset="1" stop-color="${sky}"/></linearGradient>
-      <linearGradient id="glass" x2="1" y2="1">
-        <stop stop-color="white"/><stop offset=".24" stop-color="${light}" stop-opacity=".76"/>
-        <stop offset=".58" stop-color="${mid}" stop-opacity=".42"/><stop offset=".82" stop-color="${deep}" stop-opacity=".84"/>
-        <stop offset="1" stop-color="${mid}"/>
-      </linearGradient>
-      <linearGradient id="edge"><stop stop-color="${mid}"/><stop offset=".26" stop-color="${deep}"/><stop offset=".74" stop-color="${mid}"/><stop offset=".91" stop-color="${light}"/><stop offset="1" stop-color="${deep}"/></linearGradient>
-      <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
-    </defs>
-    <rect width="500" height="500" fill="url(#sky)"/>
-    <ellipse cx="262" cy="418" rx="166" ry="42" fill="${deep}" opacity=".4" filter="url(#blur)"/>
-    <g transform="translate(20 20) scale(.92)">${planes}</g>
-  </svg>`;
 }
 
 const reader = q('#reader');

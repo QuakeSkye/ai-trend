@@ -163,8 +163,12 @@ if(fs.existsSync(path.join(__dirname,'仅本地预览')) && process.env.AI_STUDY
  console.log('仅本地预览，保留原 Cloudflare 产物');
  process.exit(0);
 }
+const homeCss = fs.readFileSync('assets/home/home.css','utf8')
+  .replace('/*GLASS*/', () => fs.readFileSync('assets/home/glass.jpg').toString('base64'))
+  .replace('/*FIBER*/', () => fs.readFileSync('assets/home/fiber.jpg').toString('base64'));
 const publicHtml = fs
   .readFileSync(path.join(__dirname, '公开阅读器.tpl'), 'utf8')
+  .replace('/*HOME_STYLE*/', () => homeCss)
   .replace('/*STAMP*/', now)
   .replace('/*NEWS*/', () => encodedNews);
 const publicScriptBody = publicHtml.split('<script>')[1].split('</script>')[0];

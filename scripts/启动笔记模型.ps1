@@ -9,5 +9,5 @@ if (-not (Get-NetTCPConnection -LocalPort 11434 -State Listen -ErrorAction Silen
     Start-Process -WindowStyle Hidden -FilePath (Get-Command ollama.exe).Source -ArgumentList 'serve'
     Start-Sleep -Seconds 3
 }
-ollama.exe show qwen3:4b
-if ($LASTEXITCODE -ne 0) { throw '请先在本机安装 qwen3:4b 模型。' }
+ollama.exe show qwen3.5:4b
+if ($LASTEXITCODE -ne 0) { throw '请先在本机安装 qwen3.5:4b 模型。' }

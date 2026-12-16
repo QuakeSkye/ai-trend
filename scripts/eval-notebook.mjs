@@ -20,7 +20,11 @@ for (const [name,material] of cases) {
   const start=performance.now()
   const x=await extract(material)
   console.log(name, Math.round(performance.now()-start)+'ms',x)
-  if(name==='原帖') assert(!/90%|电商|客服/.test(x.prompt))
+  if(name==='原帖') {
+    assert(!/90%|电商|客服/.test(x.prompt))
+    assert.equal(x.steps.split('\n').length,5)
+    assert(/偏离|偏差/.test(x.steps.split('\n').at(-1)))
+  }
   if(name==='边界') assert(x.prompt.includes('2%') && x.prompt.includes('内部'))
   if(name==='无信息'||name==='观点') assert(!x.steps && !x.prompt)
 }

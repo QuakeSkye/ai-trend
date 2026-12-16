@@ -19,3 +19,4 @@
 | T-005 | 全量迁入 `AI-Lab`、修复图片页内放大灯箱并落地 65K/`url_context`/GitHub Actions + 发布 Cloudflare | Antigravity | `main` | 全仓库（含 `阅读器.tpl`, `scripts/`, `.github/workflows/`, `cloudflare/`） | `DONE` |
 | T-006 | 公开阅读页、进度同步、筛选缓存与部署验证 | Codex | codex/reader-quality | 模板、scripts、cloudflare、工作流 | REVIEW |
 | T-007 | 阅读体验、笔记与项目规格 | Codex | codex/learning-notes | 阅读器模板、生成、笔记、测试、文档 | REVIEW |
+| T-008 | 主站明暗设计与本机模型对照 | Codex | codex/home-and-local-eval | 公开阅读器、生成、模型评测、笔记 | REVIEW |

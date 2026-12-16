@@ -16,7 +16,15 @@ function makeEnv() {
     ADMIN_USERNAME: USERNAME,
     ADMIN_PASSWORD: PASSWORD,
     STUDY_KV: {
+      async list({ prefix, cursor, limit }) {
+        const keys = [...kvStore.keys()].filter(key => key.startsWith(prefix)).sort();
+        const offset = Number(cursor || 0);
+        const page = keys.slice(offset, offset + Math.min(1, limit));
+        return { keys: page.map(name => ({ name })), list_complete: offset + page.length >= keys.length,
+          cursor: String(offset + page.length) };
+      },
       async get(key, type) {
+        if (Array.isArray(key)) return new Map(await Promise.all(key.map(async k => [k, await this.get(k, type)])));
         const raw = kvStore.get(key);
         if (raw === undefined) return null;
         return type === 'json' ? JSON.parse(raw) : raw;
@@ -123,6 +131,56 @@ async function run() {
       headers: { Cookie: cookieHeader },
     }), { ...env, ASSETS: { fetch: async () => new Response('Missing data', { status }) } });
     assert.equal(missing.status, 503);
+  }
+
+  {
+    // Authenticated personal notes, including two-device edit conflicts and deletion.
+    const notesRequest = (path = '', data, headers = {}) => worker.fetch(
+      new Request('https://study.coulson-finance.com/api/notes' + path, {
+        method: data === undefined ? 'GET' : 'PUT',
+        headers: { Cookie: cookieHeader, 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(data),
+      }), env);
+    const draft = { note: { id: 'n1', title: '  原型  ', steps: '采访\n做原型', sourceUrl: 'https://example.org/a', version: 'untrusted', updatedAt: 2 } };
+    for (const headers of [{ Cookie: '' }, { Origin: 'https://example.org' }, { 'Sec-Fetch-Site': 'cross-site' }]) {
+      assert.equal((await notesRequest('', undefined, headers)).status, 404);
+      assert.equal((await notesRequest('/n1', draft, headers)).status, 404);
+    }
+    assert.equal((await notesRequest('/n1', draft, { 'Content-Type': 'text/plain' })).status, 415);
+    assert.equal((await notesRequest('/n1', { note: { title: 'x'.repeat(270000) } })).status, 413);
+    for (const patch of [{ id: 'other' }, { title: '  ' }, { original: 'x'.repeat(60001) },
+      { steps: [] }, { sourceUrl: 'javascript:alert(1)' }, { deleted: 1 }]) {
+      assert.equal((await notesRequest('/n1', { note: { ...draft.note, ...patch } })).status, 400);
+    }
+    assert.deepEqual(await (await notesRequest()).json(), { notes: [], cursor: null });
+    const res = await notesRequest('/n1', draft);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('Cache-Control'), 'no-store');
+    const { note: first } = await res.json();
+    assert.equal(first.title, '原型');
+    assert.equal(first.steps, draft.note.steps);
+    assert.notEqual(first.version, draft.note.version);
+    assert(first.updatedAt > 2);
+    const { note: revision } = await (await notesRequest('/n1', {
+      note: { ...first, thoughts: '试一下' }, baseVersion: first.version,
+    })).json();
+    assert.notEqual(revision.version, first.version);
+    assert(revision.updatedAt > first.updatedAt);
+    const conflict = await notesRequest('/n1', { ...draft, baseVersion: first.version });
+    assert.equal(conflict.status, 409);
+    assert.deepEqual(await conflict.json(), { note: revision });
+    const { note: second } = await (await notesRequest('/n2', { note: { title: '另一篇' } })).json();
+    const page = await (await notesRequest()).json();
+    assert.deepEqual(page.notes, [revision]);
+    assert(page.cursor);
+    assert.deepEqual(await (await notesRequest('?cursor=' + page.cursor)).json(), { notes: [second], cursor: null });
+    const { note: tombstone } = await (await notesRequest('/n1', {
+      note: { ...revision, deleted: true }, baseVersion: revision.version,
+    })).json();
+    assert.equal(tombstone.deleted, true);
+    assert.equal(tombstone.thoughts, undefined);
+    assert.equal((await notesRequest('/n1', draft)).status, 409);
+    assert.deepEqual((await (await notesRequest()).json()).notes, [tombstone]);
   }
 
   // 7. Authenticated state sync works

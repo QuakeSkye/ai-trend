@@ -19,13 +19,20 @@ a{text-decoration:none}
 .main-nav{position:sticky;top:0;z-index:20;background:#f5f5f7eb;backdrop-filter:blur(20px);border-bottom:1px solid var(--line);min-height:72px;justify-content:space-between}
 .brand{font-size:23px;letter-spacing:-.04em;gap:9px;margin:0}
 .brand svg{width:30px;height:30px}
-#routes{gap:30px;font-size:15px;font-weight:600}
-#routes button{height:48px}
-#routes button.active{color:var(--ink);text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
+#routes{gap:3px;padding:4px;background:#e7e7eb;border-radius:24px;font-size:14px;font-weight:550}
+#routes button{padding:0 18px;height:36px;white-space:nowrap;border-radius:20px;color:#505056}
+#routes button.active{background:#202126;color:white;box-shadow:0 2px 5px #15152526}
+#routes button:not(.active):hover{background:#ffffffad;color:var(--ink)}
+#routes button,.subtabs button,.actions :is(button,a),.reader-bar button{transition:color .17s,background-color .17s,box-shadow .17s,transform .17s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:is(#routes,.subtabs,.actions,.reader-bar) :is(button,a):active{transform:scale(.95)}
 #backTop{position:fixed;right:0;top:calc(100dvh - 74px);height:42px;width:42px;border-radius:50%;background:#252528;color:white;font-size:20px}
 .panel{gap:20px;flex-wrap:wrap;justify-content:space-between;padding:24px 0;font-size:14px;color:var(--muted)}
-.subtabs,.filter-bar{gap:20px}
-.subtabs .active{color:var(--ink);font-weight:650}
+.subtabs{gap:4px}
+.subtabs button{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:12px;font-size:14px;font-weight:520;white-space:nowrap}
+.subtabs button:hover{background:#eaeaf0;color:var(--ink)}
+.subtabs .active{background:white;color:var(--pri);font-weight:650;box-shadow:0 1px 4px #11112412,0 0 0 1px #12122408}
+.subtabs span{font-size:12px;min-width:21px;padding:0 5px;color:#5f6067;background:#e8e8ec;border-radius:12px;font-variant-numeric:tabular-nums}
+.subtabs .active span{background:#e6f0ff;color:#0057bb}
 .filter-bar{flex:1;justify-content:flex-end;gap:12px}
 .filter-bar input,.filter-bar select{font-size:14px;border-radius:10px;background:#e9e9ed;padding:7px 12px;max-width:162px}
 .filter-bar input{cursor:text;max-width:198px}
@@ -38,26 +45,32 @@ a{text-decoration:none}
 .card h2 button{text-align:left;font-weight:inherit;letter-spacing:inherit}
 .card p{color:#525258;line-height:1.8;margin:12px 0}
 .byline{flex-direction:column;align-items:flex-start;color:var(--muted);font-size:14px;gap:4px;padding-top:3px}
-.byline b{color:var(--ink)}
-.actions{margin-top:16px;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
-.actions button.open-reading{color:var(--pri);font-weight:600}
-.actions button.open-reading:hover{text-decoration:underline}
+.byline b{color:#21558a;background:#e6eef9;border-radius:7px;padding:3px 9px;margin-bottom:3px;font-size:13px;font-weight:600}
+.actions{margin-top:18px;gap:8px;flex-wrap:wrap;font-size:14px;color:#53555d}
+.actions :is(button,a),#readerTop{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;border-radius:20px;padding:5px 12px;white-space:nowrap;background:#e9e9ee;color:#454850;font-weight:520}
+.actions :is(button,a):hover,#readerTop:hover{background:#dddfe6;color:var(--ink)}
+.actions .open-reading{color:#005bb8;background:#e2edfc;font-weight:600}
+.actions .open-reading:hover{color:#004998;background:#d1e5ff}
+.actions .open-reading:first-child,.actions .open-reading[aria-expanded=true]{color:white;background:#0069cf;box-shadow:0 2px 5px #0066cc16}
+.actions .open-reading:first-child:hover{background:#0075e5}
+.actions :is(.save,.remove){width:36px;padding:0}
 .actions .save{margin-left:auto}
-.actions button{min-height:34px}
+.actions .save[aria-pressed=true]{color:var(--pri);background:#dfecff}
+.actions .remove:hover{color:var(--bad);background:#fce7e5}
+.action-glyph{width:17px;height:17px;flex:none}
 .card.lead{background:white;grid-template-columns:1.08fr 1fr;gap:0;padding:0;overflow:hidden;border:none;border-radius:26px;margin-bottom:16px}
 .lead .copy{padding:clamp(26px,4cqw,50px)}
 .lead .byline{flex-direction:row;flex-wrap:wrap;gap:6px 14px;margin-bottom:18px;font-size:13px}
 .lead h2 button{text-wrap:balance}
 .lead h2{font-size:clamp(28px,3.35cqw,40px);line-height:1.26;letter-spacing:-.04em}
 .lead p{margin:18px 0;line-height:1.7}
-.lead .actions{margin-top:24px}
-.lead .actions button:first-child{padding:6px 20px;border-radius:26px;background:var(--pri);color:white;font-weight:500}
-.lead .actions button:first-child:hover{background:#0071e3;text-decoration:none}
+.lead .actions{margin-top:24px;gap:6px}
+@container(min-width:851px) and (max-width:1000px){.lead .actions .open-reading svg{display:none}.lead .actions a{width:36px;padding:0;gap:0;font-size:0}}
 .art{overflow:hidden;position:relative;background:#c3d7f5}
 .art svg{position:absolute;inset:0;height:100%;width:100%;transition:transform .65s cubic-bezier(.2,.7,.4,1)}
 .art:hover svg{transform:scale(1.035)}
 footer{font-size:13px;color:var(--muted);margin-top:28px;display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
-footer details{flex:1}
+footer #sourceMenu{flex:1}
 #sources{display:flex;gap:6px 15px;flex-wrap:wrap;padding:14px 0}
 #exportMD{color:var(--pri)}
 .empty{padding:80px 12px;text-align:center}
@@ -74,7 +87,8 @@ footer details{flex:1}
 .main-nav{min-height:60px}
 .brand{font-size:18px;gap:6px}
 .brand svg{width:24px}
-#routes{gap:14px;font-size:14px}
+#routes{gap:0;padding:3px;font-size:13px}
+#routes button{height:32px;padding:0 9px}
 .subtabs{font-size:13px}
 .filter-bar select,.filter-bar input{padding:7px;font-size:13px;width:86px}
 #newsCount{display:none}
@@ -86,22 +100,61 @@ footer details{flex:1}
 .card p{font-size:15px}
 .byline{flex-direction:row;flex-wrap:wrap;font-size:12px;gap:4px 10px}
 .lead .byline{margin-bottom:10px}
-.actions{gap:14px;font-size:13px}
+.actions{gap:6px;font-size:13px}
+.actions :is(.open-reading,a){padding:5px 10px}
+.actions .open-reading:first-child{padding:5px 14px}
+.actions .open-reading svg{display:none}
+.byline b{font-size:12px;margin:0}
+}
+@container(max-width:430px){
+.main-nav{gap:6px}
+.brand{font-size:16px;white-space:nowrap}
+.brand svg{width:21px}
+.subtabs{justify-content:space-between;width:100%;gap:0}
+.subtabs button{padding:7px 9px;gap:5px}
+.actions a{width:36px;font-size:0;padding:0;gap:0}
+}
+@container(max-width:350px){
+.brand{font-size:15px}
+.brand svg{display:none}
+#routes button{padding:0 7px}
+.lead .copy{padding:17px 14px}
+.actions{gap:4px}
+.actions :is(.open-reading:first-child,.open-reading){padding:5px 8px}
+.subtabs button{padding:6px;gap:4px}
+.subtabs button svg{display:none}
 }
 @media(max-width:760px){main{padding:0 17px 42px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #reader{position:fixed;inset:0 0 0 auto;width:56%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-left:1px solid var(--line);padding:0;color:var(--ink);overflow:hidden;z-index:30}
 #reader[open]{display:flex;flex-direction:column}
-.reader-bar{gap:20px;padding:14px 5%;border-bottom:1px solid var(--line);font-size:14px}
+.reader-bar{gap:10px;padding:12px 5%;border-bottom:1px solid var(--line);font-size:14px}
 .reader-tabs{margin-right:auto;border-radius:24px;background:#eeeef1;padding:3px}
 .reader-tabs button{padding:4px 18px;border-radius:24px}
 .reader-tabs button.active{background:white;box-shadow:0 1px 4px #0002;color:inherit}
-#readerClose{font-size:25px;line-height:1;border-radius:50%;background:#eeeef1;width:34px;height:34px}
-#readerScroll{overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;flex:1;padding:0 max(6%,calc(50% - 350px)) calc(70px + env(safe-area-inset-bottom));font-size:17px;outline:none}
+#readerTop{padding:0;width:36px;flex:none}
+#readerClose{font-size:25px;flex:none;line-height:1;border-radius:50%;background:#eeeef1;width:34px;height:34px}
+#readerScroll{overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;flex:1;padding:0 max(6%,calc(50% - 350px)) calc(70px + env(safe-area-inset-bottom));font-size:17px;outline:none;scrollbar-gutter:stable}
 #readerTitle{font-size:clamp(26px,2.45vw,40px);line-height:1.35;margin:1.3em 0 .55em;letter-spacing:-.03em}
 .reader-meta{font-size:14px;flex-wrap:wrap;gap:12px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:24px}
-.readmore p{margin:1em 0;line-height:1.9}
-.readmore h3{font-size:22px;line-height:1.45;margin:1.7em 0 .5em}
+.readmore{color:#303139;letter-spacing:.012em;line-break:strict}
+.readmore p{margin:1.1em 0;line-height:1.95;text-wrap:pretty}
+.readmore :is(h1,h2,h3,h4){font-size:1.28em;font-weight:680;line-height:1.5;letter-spacing:-.015em;color:#18191e;margin:2em 0 .65em;position:relative;padding-left:16px;text-wrap:pretty}
+.readmore :is(h1,h2,h3,h4)::before{content:"";position:absolute;left:0;top:.24em;width:5px;height:1.02em;background:linear-gradient(#2185ea,#035dc4);border-radius:6px}
+.readmore :is(h1,h2,h3,h4):first-child{margin-top:1.25em}
+.readmore :is(h1,h2,h3,h4)+p{margin-top:.7em}
+.readmore :is(ul,ol){padding-inline-start:1.4em}
+.readmore li::marker{color:#196fc5}
+.readmore strong{color:#15161a;font-weight:650}
+@media(max-width:550px){
+.reader-bar{padding:10px 4%;gap:6px}
+.reader-tabs button{padding:5px 13px}
+#readerScroll{scrollbar-gutter:auto;font-size:16.5px;padding-inline:5.7%}
+#readerTitle{font-size:25px;line-height:1.42;margin-top:1em;text-wrap:balance}
+.reader-meta{gap:6px 10px;font-size:13px}
+.readmore :is(h1,h2,h3,h4){font-size:20px;padding-left:13px}
+.readmore p{line-height:1.9}
+}
 .readmore aside{padding:16px 20px;background:var(--bg);border-radius:14px;margin-top:28px;font-size:16px}
 .readmore aside button{color:var(--pri)}
 .split-reading main{width:44%;margin-left:0;padding:0 26px 60px}
@@ -166,12 +219,12 @@ body.lock-reading #reader{inset:0;width:100%;height:100%;height:100dvh;border:no
   </nav>
   <div id="warn" role="alert"></div>
   <div id="app"></div>
-  <footer><details id="sourceMenu"></details><button id="exportMD">导出收藏 ↓</button><span id="stamp"></span></footer>
+  <footer><details id="sourceMenu"></details><details class="more-options"><summary>更多</summary><button id="exportMD">导出收藏</button></details><span id="stamp"></span></footer>
 </main>
 <dialog id="reader" aria-labelledby="readerTitle">
   <div class="reader-bar">
     <div class="reader-tabs" aria-label="阅读模式"></div>
-    <button type="button" id="readerTop">回到页首</button>
+    <button type="button" id="readerTop" title="回到页首" aria-label="回到页首"><svg viewBox="0 0 24 24" class="action-glyph" aria-hidden="true"><path d="M5 4h14m-7 16V8m-6 6 6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
     <button type="button" id="readerClose" aria-label="关闭阅读">×</button>
   </div>
   <div id="readerScroll" tabindex="0" role="region" aria-labelledby="readerTitle"></div>
@@ -252,6 +305,30 @@ function make(tag, text, cls, fn) {
   if (cls) el.className = cls;
   if (fn) el.onclick = fn;
   return el;
+}
+
+function articleGlyph(name) {
+  const shapes = {
+    digest:'M12 3l2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3Z',
+    book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+    save:'M5 20V5q0-2 2-2h10q2 0 2 2v15l-7-4Z',
+    trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
+    restore:'M4 10l6-6M4 10l6 6M4 10h10q6 0 6 6v3',
+    link:'M10 5H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-5M14 3h7v7m0-7L10 14'
+  };
+  const icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  icon.setAttribute('class','action-glyph');
+  icon.setAttribute('viewBox','0 0 24 24');
+  icon.setAttribute('aria-hidden','true');
+  icon.innerHTML = '<path d="'+shapes[name]+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+  return icon;
+}
+function articleIconButton(label, cls, icon, fn) {
+  const btn = make('button','',cls,fn);
+  btn.title = label;
+  btn.setAttribute('aria-label',label);
+  btn.append(articleGlyph(icon));
+  return btn;
 }
 
 function getBJTDateStr(offsetDays = 0) {
@@ -388,12 +465,13 @@ function renderNewsView(app, lane) {
   const sub = make('div', '', 'subtabs');
   ['待读', '收藏', '回收站'].forEach((label, i) => {
     const cnt = lanePool.filter((r) => (state.news[r.id] || 0) === i).length;
-    sub.append(
-      make('button', `${label} ${cnt}`, i === newsMode ? 'ghost active' : 'ghost', () => {
-        newsMode = i;
-        render();
-      })
-    );
+    const tab = make('button','', i === newsMode ? 'ghost active' : 'ghost', () => {
+      newsMode = i;
+      render();
+    });
+    tab.append(articleGlyph(['book','save','trash'][i]),label,make('span',String(cnt)));
+    tab.setAttribute('aria-pressed',String(i === newsMode));
+    sub.append(tab);
   });
   headPanel.append(sub);
 
@@ -495,9 +573,15 @@ function renderNewsListOnly(lane, today) {
     const actions = make('div','','actions');
     actions.append(readingButton(r,'精读','精读'));
     if (r.fullHtml || r.zhFull?.trim()) actions.append(readingButton(r,r.fullHtml ? '全文' : '节选','全文','full'));
-    actions.append(externalLink('原文 ↗',r.url));
-    actions.append(make('button',newsMode === 1 ? '取消收藏' : '收藏','save',()=>changeNewsState(r.id,newsMode === 1 ? 0 : 1)));
-    actions.append(make('button',newsMode === 2 ? '恢复' : '移除','',()=>changeNewsState(r.id,newsMode === 2 ? 0 : 2)));
+    const original = externalLink('原文',r.url);
+    original.title = '打开原文';
+    original.setAttribute('aria-label','打开原文');
+    original.append(articleGlyph('link'));
+    actions.append(original);
+    const save = articleIconButton(newsMode === 1 ? '取消收藏' : '收藏','save','save',()=>changeNewsState(r.id,newsMode === 1 ? 0 : 1));
+    save.setAttribute('aria-pressed',String(newsMode === 1));
+    actions.append(save);
+    actions.append(articleIconButton(newsMode === 2 ? '恢复' : '移除','remove',newsMode === 2 ? 'restore' : 'trash',()=>changeNewsState(r.id,newsMode === 2 ? 0 : 2)));
     copy.append(heading,make('p',r.body),actions);
     card.append(copy);
     if (lead) {
@@ -560,6 +644,7 @@ let lockedY = 0;
 function readingButton(r, label, kind, tab = 'digest') {
   const btn = make('button', label, 'open-reading', () => openReader(btn, r, kind, tab));
   btn.type = 'button';
+  if (label === '精读' || label === '全文' || label === '节选') btn.prepend(articleGlyph(tab === 'digest' ? 'digest' : 'book'));
   btn.setAttribute('aria-controls', 'reader');
   btn.setAttribute('aria-expanded', 'false');
   return btn;
@@ -698,6 +783,7 @@ function render() {
       })
     );
   });
+  [...routesEl.children].forEach((tab,i) => tab.setAttribute('aria-pressed',String(i === view)));
   const app = q('#app');
   app.replaceChildren();
   renderNewsView(app, view === 0 ? 'engineering' : 'horizon');

@@ -193,6 +193,7 @@ details.scope summary{cursor:pointer;font-weight:700;color:#2b446c}
 .lb-cap:empty{display:none}
 .full-read-btn{background:#eaf7f1;color:#087453;border:1px solid #bde5d2}
 .full-read-btn:hover{background:#d7f1e5}
+/*NOTE_STYLE*/
 </style>
 </head>
 <body>
@@ -212,10 +213,10 @@ details.scope summary{cursor:pointer;font-weight:700;color:#2b446c}
   </nav>
 
   <details id="backupBox">
-    <summary>⚙️ 目标日期 · 进度备份与收藏导出</summary>
+    <summary>目标日期与备份</summary>
     <div id="backupActions">
       <label style="font-size:13px;color:var(--muted)">面试目标日：<input id="examDateInput" type="date"></label>
-      <button id="exportMD" type="button">下载保留的全文 (.md)</button>
+      <button id="exportMD" type="button">备份收藏</button>
       <button id="exportState" type="button" class="ghost">备份全部进度 (.json)</button>
       <button id="restoreBtn" type="button" class="ghost">恢复进度</button>
       <input id="fileInput" hidden type="file" accept=".json">
@@ -270,7 +271,7 @@ const WEEKS = [
   '模型训练够用常识',
   '综合系统设计与表达',
 ];
-const ROUTES = ['🎯 今日刷题', '📚 8周题库', '⚡ 高信号工程', '🌐 前沿视野'];
+const ROUTES = ['今日刷题', '8周题库', '工程实践', '前沿视野'];
 const NEWS_BY_ID = new Map(NEWS.map((r) => [r.id, r]));
 const QA_BY_ID = new Map(QA.map((item) => [item.id, item]));
 
@@ -1489,6 +1490,7 @@ function renderNewsListOnly(lane, today) {
       fullBtn.classList.add('full-read-btn');
       rowBtns.append(fullBtn);
     }
+    if (cloudUnlocked && notebook) rowBtns.append(notebook.action(r));
     card.append(rowBtns);
 
     if (r.prompt) {
@@ -1573,6 +1575,8 @@ function openReader(btn, r, kind, initialTab = 'digest') {
   readingFrom?.setAttribute('aria-expanded', 'false');
   readingFrom = btn;
   btn.setAttribute('aria-expanded', 'true');
+  q('.reader-bar .note-action')?.remove();
+  if (cloudUnlocked && notebook) q('#readerTop').before(notebook.action(r));
   q('#readerKind').textContent = kind === '关联工程案例' ? kind : r.cat || '阅读';
   const heading = make('h2', r.title);
   heading.id = 'readerTitle';
@@ -1615,7 +1619,7 @@ q('#readerTop').onclick = () => {
 };
 reader.addEventListener('cancel', e => { e.preventDefault(); closeReader(); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && reader.open && !q('#imgLightbox')?.open) {
+  if (e.key === 'Escape' && !document.querySelector('#notebook[open]') && reader.open && !q('#imgLightbox')?.open) {
     e.preventDefault();
     closeReader();
   }
@@ -1659,6 +1663,7 @@ function render() {
     );
   });
 
+  if (cloudUnlocked && notebook) routesEl.append(make('button','笔记','notebook-link',()=>notebook.open()));
   q('#examDateInput').value = state.examDate || getBJTDateStr(60);
   const app = q('#app');
   app.replaceChildren();
@@ -1939,6 +1944,7 @@ document.addEventListener('click', (e) => {
   openLightbox(items, idx, btn);
 });
 
+/*NOTE_APP*/
 activeQueue = buildTodayQueue();
 render();
 measureNav();

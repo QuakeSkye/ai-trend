@@ -229,6 +229,87 @@ export function mergeStates(a, b) {
   return out;
 }
 
+const NOTE_PREFIX = 'private-note:v1:';
+const NOTE_FIELDS = {
+  title: 256, source: 16000, sourceUrl: 2048, original: 60000, idea: 16000,
+  steps: 16000, application: 16000, prompt: 16000, thoughts: 16000,
+};
+const NOTE_LIMIT = 256 * 1024;
+
+function validateNote(id, data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  if (data.id !== undefined && data.id !== id) return null;
+  if (data.deleted !== undefined && typeof data.deleted !== 'boolean') return null;
+  if (data.deleted) return { id, deleted: true };
+  const note = { id, deleted: false };
+  for (const [field, max] of Object.entries(NOTE_FIELDS)) {
+    const value = data[field] ?? '';
+    if (typeof value !== 'string' || value.length > max) return null;
+    note[field] = value;
+  }
+  note.title = note.title.trim();
+  if (!note.title) return null;
+  if (note.sourceUrl) {
+    try {
+      const url = new URL(note.sourceUrl);
+      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
+      note.sourceUrl = url.href;
+      if (note.sourceUrl.length > NOTE_FIELDS.sourceUrl) return null;
+    } catch {
+      return null;
+    }
+  }
+  return note;
+}
+
+async function handleNotes(request, url, kv) {
+  const origin = request.headers.get('Origin');
+  const site = request.headers.get('Sec-Fetch-Site');
+  if ((origin && origin !== url.origin) || (site && !['same-origin', 'none'].includes(site))) {
+    return notFound();
+  }
+  if (url.pathname === '/api/notes' && request.method === 'GET') {
+    const cursor = url.searchParams.get('cursor') || undefined;
+    if (cursor?.length > 2048) return json({ error: 'Invalid cursor' }, 400);
+    const page = await kv.list({ prefix: NOTE_PREFIX, cursor, limit: 50 });
+    const keys = page.keys.map(item => item.name);
+    const values = keys.length ? await kv.get(keys, 'json') : new Map();
+    return json({ notes: keys.map(key => values.get(key)).filter(Boolean),
+      cursor: page.list_complete ? null : page.cursor });
+  }
+  const id = url.pathname.match(/^\/api\/notes\/([a-zA-Z0-9_-]{1,128})$/)?.[1];
+  if (!id || request.method !== 'PUT') return notFound();
+  const type = request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+  if (type !== 'application/json') return json({ error: 'Expected JSON' }, 415);
+  const tooLarge = () => json({ error: 'Note too large' }, 413);
+  if (Number(request.headers.get('Content-Length')) > NOTE_LIMIT) return tooLarge();
+  let body;
+  try {
+    let bytes = 0;
+    const bounded = new TransformStream({
+      transform(chunk, controller) {
+        bytes += chunk.byteLength;
+        if (bytes > NOTE_LIMIT) throw new RangeError();
+        controller.enqueue(chunk);
+      },
+    });
+    body = await new Response(request.body.pipeThrough(bounded)).json();
+  } catch (error) {
+    return error instanceof RangeError ? tooLarge() : json({ error: 'Invalid JSON' }, 400);
+  }
+  const note = validateNote(id, body?.note);
+  if (!note) return json({ error: 'Invalid note' }, 400);
+  const key = NOTE_PREFIX + id;
+  const current = await kv.get(key, 'json');
+  // Optimistic check only: KV has no atomic compare-and-swap across locations.
+  if ((body.baseVersion ?? null) !== (current?.version ?? null)) return json({ note: current }, 409);
+  if (note.deleted && !current && id !== 'thariq-prototype') return notFound();
+  note.updatedAt = Math.max(Date.now(), (current?.updatedAt || 0) + 1);
+  note.version = crypto.randomUUID();
+  await kv.put(key, JSON.stringify(note));
+  return json({ note });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -309,6 +390,15 @@ export default {
         200,
         { 'Set-Cookie': buildSessionCookie('', 0, isHttps) }
       );
+    }
+
+    if (url.pathname === '/api/notes' || url.pathname.startsWith('/api/notes/')) {
+      if (!(await isAuthorized(request, env))) return notFound();
+      try {
+        return await handleNotes(request, url, env.STUDY_KV);
+      } catch {
+        return json({ error: 'Note storage unavailable' }, 503);
+      }
     }
 
     if (url.pathname === '/api/state') {

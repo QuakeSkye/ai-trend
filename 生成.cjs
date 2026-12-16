@@ -125,11 +125,32 @@ const encodedNews = encoded(layoutRows.map(({reading, ...row}) => ({
   ...row, reading: {kind: reading?.kind}
 })));
 const encodedQuestions = encoded(questions);
-const privateTplWithQuestions = fs
+const workbenchBase = fs
   .readFileSync(path.join(__dirname, '阅读器.tpl'), 'utf8')
   .replace('/*STAMP*/', now)
   .replace('/*QUESTIONS*/', () => encodedQuestions);
-const html = privateTplWithQuestions.replace('/*NEWS*/', () => encodedNews);
+const quote = JSON.parse(fs.readFileSync('cache/read-v3/cb7b64f194874371a7c90a2e.src.json','utf8')).text
+  .replace(/^Thariq \(@trq212\)\s*/, '').split('互动数据：')[0].trim();
+// Include only verified excerpts with matching source hashes and line references.
+const excerpts = {};
+for (const row of all) {
+  if (!row.reading?.evidence?.length) continue;
+  const key = require('node:crypto').createHash('sha256').update(row.url).digest('hex').slice(0,24);
+  const file = path.join('cache','read-v3',key+'.src.json');
+  if (!fs.existsSync(file)) continue;
+  const doc = JSON.parse(fs.readFileSync(file,'utf8'));
+  if (!doc.hash || doc.hash !== row.reading.hash || doc.url !== row.url) continue;
+  const lines = doc.text.split('\n').filter(Boolean);
+  const selected = [...new Set(row.reading.evidence)].map(i => lines[i-1]).filter(Boolean).join('\n…\n');
+  if (selected && selected.length <= 6500) excerpts[row.id] = selected;
+}
+const notes = fs.readFileSync('scripts/notebook.js','utf8')
+  .replace("'/*ORIGINAL*/'", () => encoded(quote))
+  .replace("'/*QUOTES*/'", () => encoded(excerpts));
+const styled = workbenchBase.replace('/*NOTE_STYLE*/', () => fs.readFileSync('scripts/notebook.css','utf8'));
+const privateTplWithQuestions = styled.replace('/*NOTE_APP*/', () => notes);
+const html = styled.replace('/*NOTE_APP*/','const notebook = null;').replace('/*NEWS*/', () => encodedNews);
+new Function(privateTplWithQuestions.replace('/*NEWS*/','[]').split('<script>')[1].split('</script>')[0]);
 
 const scriptBody = html.split('<script>')[1].split('</script>')[0];
 new Function(scriptBody);

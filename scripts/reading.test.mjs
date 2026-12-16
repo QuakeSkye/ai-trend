@@ -114,6 +114,13 @@ console.log('PASS AI.opml free feeds & Defuddle extraction / noise removal / cod
 const publicDistPath = path.join(base, 'cloudflare', 'dist', 'index.html')
 assert(fs.existsSync(publicDistPath), 'cloudflare/dist/index.html 必须存在')
 const publicDist = fs.readFileSync(publicDistPath, 'utf8')
+const {PRIVATE_TEMPLATE} = await import('../cloudflare/src/private-workbench.generated.js')
+assert(PRIVATE_TEMPLATE.includes('thariq-prototype') && PRIVATE_TEMPLATE.includes('I think the best way to build'))
+assert(!PRIVATE_TEMPLATE.includes('/*QUOTES*/') && !PRIVATE_TEMPLATE.includes('/*ORIGINAL*/'))
+assert(!html.includes('thariq-prototype') && !html.includes('/api/notes'))
+const nb = fs.readFileSync(path.join(base,'scripts','notebook.js'),'utf8')
+assert(nb.includes("http://127.0.0.1:11434/api/chat") && !/gemini|generativelanguage|localStorage\./i.test(nb))
+assert(!/fetch\(['"]https:/.test(nb))
 assert(publicDist.includes('translate="no"') && publicDist.includes('content="notranslate"'), '公开页应禁止翻译插件误触发')
 const published = JSON.parse(publicDist.match(/const NEWS = (.*);\r?\nconst BUILD_STAMP = /)[1])
 assert.deepEqual(published.map(r=>r.id), rows.map(r=>r.id))
@@ -147,6 +154,10 @@ for (const forbidden of [
   '访问口令',
   '云端进度同步',
   'ADMIN_LOGIN_PATH',
+  '/api/notes',
+  'thariq-prototype',
+  '127.0.0.1:11434',
+  '记一笔',
   'Q01',
 ]) {
   assert(!publicDist.includes(forbidden), `公开静态产物零泄漏检查失败，发现敏感标识: ${forbidden}`)

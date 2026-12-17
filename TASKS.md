@@ -17,8 +17,8 @@
 | T-003 | 在 ChatGPT / Codex Cloud 中连接该 GitHub 仓库 | User | - | ChatGPT GitHub 连接器 | `TODO` |
 | T-004 | 排查 Gemini 3.8 Flash API 地区限制原因并同步说明给 GPT | Antigravity | `main` | `HANDOFF.md`, `TASKS.md` | `DONE` |
 | T-005 | 全量迁入 `AI-Lab`、修复图片页内放大灯箱并落地 65K/`url_context`/GitHub Actions + 发布 Cloudflare | Antigravity | `main` | 全仓库（含 `阅读器.tpl`, `scripts/`, `.github/workflows/`, `cloudflare/`） | `DONE` |
-| T-006 | 公开阅读页、进度同步、筛选缓存与部署验证 | Codex | codex/reader-quality | 模板、scripts、cloudflare、工作流 | REVIEW |
-| T-007 | 阅读体验、笔记与项目规格 | Codex | codex/learning-notes | 阅读器模板、生成、笔记、测试、文档 | REVIEW |
-| T-008 | 主站明暗设计与本机模型对照 | Codex | codex/home-and-local-eval | 公开阅读器、生成、模型评测、笔记 | REVIEW |
-| T-010 | 左侧筛选与右侧阅读独立 | Codex | codex/home-and-local-eval | 两模板、分屏、回归测试 | REVIEW |
-| T-009 | 分屏、正文收藏、图片查看和正文去噪 | Codex | codex/home-and-local-eval | 两模板、生成、阅读脚本、抽取、缓存与测试 | REVIEW |
+| T-006 | 公开阅读页、进度同步、筛选缓存与部署验证 | Codex | codex/reader-quality | 模板、scripts、cloudflare、工作流 | DONE |
+| T-007 | 阅读体验、笔记与项目规格 | Codex | codex/learning-notes | 阅读器模板、生成、笔记、测试、文档 | DONE |
+| T-008 | 主站明暗设计与本机模型对照 | Codex | codex/home-and-local-eval | 公开阅读器、生成、模型评测、笔记 | DONE |
+| T-010 | 左侧筛选与右侧阅读独立 | Codex | codex/home-and-local-eval | 两模板、分屏、回归测试 | DONE |
+| T-009 | 分屏、正文收藏、图片查看和正文去噪 | Codex | codex/home-and-local-eval | 两模板、生成、阅读脚本、抽取、缓存与测试 | DONE |

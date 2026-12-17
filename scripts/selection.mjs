@@ -70,3 +70,9 @@ export function cachedJudge(dir, model, request) {
   }
   return {decide, stats};
 }
+
+export function freshFirst(today) {
+  return (a,b) => Number(b.date === today) - Number(a.date === today)
+    || (b.stage1?.score ?? b.score) - (a.stage1?.score ?? a.score)
+    || (b.date + b.clock).localeCompare(a.date + a.clock)
+}

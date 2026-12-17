@@ -265,6 +265,15 @@ async function run() {
   assert.equal(rLogout.status, 200);
   assert(rLogout.headers.get('Set-Cookie')?.includes('Max-Age=0'));
 
+  env.ARTICLE_PUBLISH_TOKEN='test-publish'
+  const article={id:'sample-feed',title:'Example',date:'2026-12-17',clock:'04:00',url:'https://example.com/post',formatted:'<p>Article</p>',fullHtml:''}
+  const push=(token,entry=article)=>worker.fetch(new Request('https://example.org/api/feed',{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify({version:'initial',raw:100,rows:[entry]})}),env)
+  assert.equal((await push('invalid')).status,404)
+  assert.equal((await push('test-publish',{...article,fullHtml:'<img src="x" onerror="alert(1)">'})).status,400)
+  assert.equal((await push('test-publish')).status,200)
+  assert.equal((await push('test-publish')).status,409)
+  const page=await worker.fetch(new Request('https://example.org/'),env)
+  assert.match(await page.text(),/sample-feed/)
   console.log('Cloudflare Worker unit test PASS');
 }
 

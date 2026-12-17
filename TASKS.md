@@ -22,3 +22,4 @@
 | T-008 | 主站明暗设计与本机模型对照 | Codex | codex/home-and-local-eval | 公开阅读器、生成、模型评测、笔记 | DONE |
 | T-010 | 左侧筛选与右侧阅读独立 | Codex | codex/home-and-local-eval | 两模板、分屏、回归测试 | DONE |
 | T-009 | 分屏、正文收藏、图片查看和正文去噪 | Codex | codex/home-and-local-eval | 两模板、生成、阅读脚本、抽取、缓存与测试 | DONE |
+| T-011 | 补抓内容和定时任务修复 | Codex | codex/daily-recovery | 工作流、简报、归档、定时脚本 | DONE |

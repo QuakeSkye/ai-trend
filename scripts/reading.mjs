@@ -84,7 +84,8 @@ export async function main(){
  const arg=process.argv.indexOf('--limit'),limit=arg<0?8:Math.max(1,Number(process.argv[arg+1])||1)
  const dir=path.join(base,'本地精读')
  const edited=new Set(fs.existsSync(dir)?fs.readdirSync(dir).filter(f=>f.endsWith('.json')).flatMap(f=>Object.keys(read(path.join(dir,f)))):[])
- const todo=batch?old.filter(r=>!r.reading&&!edited.has(r.id)):read(path.join(base,'cache/candidates-latest.json')).items.filter(r=>r.sourceHash&&!seen.has(r.url))
+ const since=process.argv.find(v=>/^--since=\d{4}-\d{2}-\d{2}$/.test(v))?.slice(8)
+ const todo=batch?old.filter(r=>!r.reading&&!edited.has(r.id)):read(path.join(base,since?'cache/candidates-'+since+'.json':'cache/candidates-latest.json')).items.filter(r=>r.sourceHash&&!seen.has(r.url))
  let abort=false,success=0,skipped=0
  const added=[]
  await pool(todo.slice(0,limit),batch?4:1,async r=>{

@@ -1,3 +1,4 @@
+import {loadFeed,publish,withFeed} from './feed.js';
 import { PRIVATE_TEMPLATE } from './private-workbench.generated.js';
 
 const STATE_KV_KEY = 'user-state:v2';
@@ -316,6 +317,15 @@ export default {
     const isHttps = url.protocol === 'https:';
     const loginPath = normalizeLoginPath(env?.ADMIN_LOGIN_PATH);
 
+    if (url.pathname === '/api/feed') {
+      if (request.method === 'GET') {
+        const {rows,...report} = await loadFeed(env);
+        return json({...report,ids:rows.map(r=>r.id)});
+      }
+      if (request.method !== 'POST' || !env.ARTICLE_PUBLISH_TOKEN ||
+          !timingSafeEqualStr(request.headers.get('Authorization'),'Bearer '+env.ARTICLE_PUBLISH_TOKEN)) return notFound();
+      return publish(request,env,json);
+    }
     if (url.pathname === '/api/health') {
       return json({ ok: true });
     }
@@ -431,9 +441,13 @@ export default {
     }
 
     if ((url.pathname === '/' || url.pathname === '/index.html') && (request.method === 'GET' || request.method === 'HEAD')) {
-      if (await isAuthorized(request, env)) {
-        const assetRes = await env.ASSETS.fetch(new Request(new URL('/', request.url), { method: 'GET' }));
-        const privateHtml = assetRes.ok && stitchPrivateHtml(await assetRes.text());
+      const [assetRes,feed,privateMode] = await Promise.all([
+        env.ASSETS.fetch(new Request(new URL('/',request.url))),loadFeed(env),isAuthorized(request,env)
+      ]);
+      if (!assetRes.ok) return json({error:'Reader unavailable'},503);
+      const html = withFeed(await assetRes.text(),feed);
+      if (privateMode) {
+        const privateHtml = stitchPrivateHtml(html);
         if (!privateHtml) return json({ error: 'Reader unavailable' }, 503);
         return new Response(request.method === 'HEAD' ? null : privateHtml, {
           status: 200,
@@ -446,12 +460,11 @@ export default {
         });
       }
 
-      const publicRes = await env.ASSETS.fetch(request);
-      const headers = new Headers(publicRes.headers);
+      const headers = new Headers({'Content-Type':'text/html; charset=utf-8'});
       headers.set('Cache-Control', 'private, no-cache');
       headers.set('Vary', 'Cookie');
-      return new Response(publicRes.body, {
-        status: publicRes.status,
+      return new Response(request.method === "HEAD" ? null : html, {
+        status: 200,
         headers,
       });
     }

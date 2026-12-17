@@ -15,6 +15,7 @@ export default defineConfig({
       STUDY_KV: bindings.kv({ id: "e9c5a7a495fe458eaf8c09e9b3a6eac4" }),
       ADMIN_LOGIN_PATH: bindings.secret(),
       ADMIN_USERNAME: bindings.secret(),
+      ARTICLE_PUBLISH_TOKEN: bindings.secret(),
       ADMIN_PASSWORD: bindings.secret(),
     },
   },

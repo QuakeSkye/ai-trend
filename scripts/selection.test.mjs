@@ -47,3 +47,8 @@ try {
   fs.rmSync(dir,{recursive:true,force:true});
 }
 console.log('PASS author and reply context, shared thresholds, learning value, decision cache and invalidation');
+
+import {freshFirst} from './selection.mjs'
+const ordered=[{date:'2026-12-16',score:4},{date:'2026-12-17',score:2.7},{date:'2026-12-17',score:3}]
+assert.deepEqual(ordered.sort(freshFirst('2026-12-17')).map(x=>x.score),[3,2.7,4])
+assert.deepEqual(ordered.map(({date,score})=>({date,stage1:{score}})).reverse().sort(freshFirst('2026-12-17')).map(x=>x.stage1.score),[3,2.7,4])

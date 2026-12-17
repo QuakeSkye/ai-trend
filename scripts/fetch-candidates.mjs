@@ -1,6 +1,6 @@
 import fs from 'fs';
 import { source, pool } from './source.mjs';
-import { cachedJudge, canonicalPost, fitsSource, isXUrl, evaluateStage2Gate } from './selection.mjs';
+import { freshFirst, cachedJudge, canonicalPost, fitsSource, isXUrl, evaluateStage2Gate } from './selection.mjs';
 import { decide as requestDecision, decisionModel, searchWithGrounding } from './gemini.mjs';
 import path from 'path';
 import { execFile } from 'child_process';
@@ -298,6 +298,7 @@ const AI_TOPIC_RE =
 
 function loadExistingUrls() {
   const seen = new Set();
+  if (process.env.STUDY_CLOUD_FEED === '1') for(const url of JSON.parse(fs.readFileSync(path.join(cacheDir,'publish-plan.json'),'utf8')).urls) seen.add(normalizeUrl(url));
   const briefDir = path.join(baseDir, '简报');
   for (const f of fs.readdirSync(briefDir).filter((x) => /^\d{4}-\d\d-\d\d-\d{4}\.json$/.test(x))) {
     const rows = JSON.parse(fs.readFileSync(path.join(briefDir, f), 'utf8').replace(/^\uFEFF/, ''));
@@ -725,6 +726,15 @@ async function main() {
   ]);
 
   rawPool.push(...hnTop, ...algoliaItems);
+  if (!rawPool.length && !frontlineX.length) throw Error('所有信息源为空，停止发布');
+  const since = process.argv.find(arg => arg.startsWith('--since='))?.slice(8);
+  if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) throw Error('Expected --since=YYYY-MM-DD');
+  if (since) {
+    for (const list of [rawPool, frontlineX]) {
+      const recent = list.filter(x => x.date >= since);
+      list.splice(0, list.length, ...recent);
+    }
+  }
   console.log(`OK HN top=${hnTop.length}, Algolia=${algoliaItems.length}, FrontlineX=${frontlineX.length}, Total feeds=${feeds.length}`);
 
   const deduped = new Map();
@@ -782,7 +792,7 @@ async function main() {
       if (ok) {
         stage1Passed.push({ ...item, stage1: d });
       } else {
-        stage1Rejected.push({ rawTitle: item.rawTitle, src: item.src, url: item.url, stage1: d });
+        stage1Rejected.push({ date: item.date, rawTitle: item.rawTitle, src: item.src, url: item.url, stage1: d });
       }
     } catch (e) {
       stage1Errors++;
@@ -794,7 +804,8 @@ async function main() {
     throw Error(`gemini-decision-2 Stage 1 异常过多 (${stage1Errors}/${candidates.length})，拒绝降级保底`);
   }
 
-  stage1Passed.sort((a, b) => b.stage1.score - a.stage1.score || (b.date + b.clock).localeCompare(a.date + a.clock));
+  const rank = freshFirst(new Date(Date.now()+28800000).toISOString().slice(0,10));
+  stage1Passed.sort(rank);
   const toFetch = [
     ...preFetchedX.slice(0, 18),
     ...stage1Passed.filter((x) => x.stage1.lane === 'engineering').slice(0, 12),
@@ -839,7 +850,7 @@ async function main() {
           decision: { model: res.model, stage1: item.stage1 || null, stage2: d },
         });
       } else {
-        stage2Rejected.push({
+        stage2Rejected.push({ date: item.date,
           rawTitle: item.rawTitle,
           src: item.src,
           url: item.url,
@@ -857,10 +868,10 @@ async function main() {
     throw Error(`gemini-decision-2 Stage 2 全部失败 (${stage2Errors})，拒绝降级保底`);
   }
 
-  stage2Passed.sort((a, b) => b.score - a.score || (b.date + b.clock).localeCompare(a.date + a.clock));
+  stage2Passed.sort(rank);
   const engPick = stage2Passed.filter((x) => x.lane === 'engineering').slice(0, 5);
   const horPick = stage2Passed.filter((x) => x.lane === 'horizon').slice(0, 5);
-  // Keep the per-lane cap but let the highest-value articles use limited reading slots first.
+  // Both stages rank fresh qualifying stories first within the same limits.
   const selected = stage2Passed.filter(item => engPick.includes(item) || horPick.includes(item));
 
   const itemsOut = selected.map((item) => ({
@@ -884,7 +895,7 @@ async function main() {
     decision: item.decision,
   }));
 
-  const outPath = path.join(cacheDir, 'candidates-latest.json');
+  const outPath = path.join(cacheDir, since ? 'candidates-' + since + '.json' : 'candidates-latest.json');
   fs.writeFileSync(
     outPath,
     JSON.stringify(
@@ -894,6 +905,7 @@ async function main() {
         totalRaw: rawPool.length + preFetchedX.length,
         totalNewCandidates: deduped.size + preFetchedX.length,
         frontlineXVerified: preFetchedX.length,
+        dates: Object.fromEntries([...new Set(candidates.map(x=>x.date))].map(date=>[date,candidates.filter(x=>x.date===date).length])),
         stage1Evaluated: candidates.length,
         stage1Passed: stage1Passed.length,
         stage2Evaluated: toFetch.length,
@@ -921,3 +933,5 @@ async function main() {
 }
 
 main().finally(() => console.log('判定缓存', stats));
+
+

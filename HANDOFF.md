@@ -12,6 +12,12 @@
 
 ## 交接记录
 
+### 2026-12-17 | Codex | T-011
+
+- 文章与代码分开。GitHub Actions 仅有 contents: read，北京时间 08:07、20:07 采集，测试后只追加到 Worker 的 /api/feed，复核线上版本与文章 ID。禁止自动提交或推送 Git。
+- 正式站当前包含 7 篇本机补抓（93 篇）；首次云端运行会把未进代码仓库的公开文章一并迁入 KV。离线本地简报和索引保留，不随本次代码提交。
+- 工作流只需 GEMINI_API_KEY 与 ARTICLE_PUBLISH_TOKEN。后者需与 Worker 对应密钥一致。手动运行 verify_only=false 可验证完整链路。
+
 ### 2026-12-17 | Codex | main
 
 - 合入 T-006 至 T-010，刷新近 30 天索引。86 篇资料、85 篇全文，阅读、筛选、Worker 测试及部署预演通过。
